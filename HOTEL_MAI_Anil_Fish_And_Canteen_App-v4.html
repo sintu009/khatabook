@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOTEL MAI, ANIL FISH SHOP & CANTEEN — Pakka Bill & Hisab App</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-light: #2c5282;
+    --accent: #166534;
+    --accent-bg: #dcfce7;
+    --danger: #991b1b;
+    --danger-bg: #fee2e2;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+
+  /* Business Switcher Banner */
+  .biz-switcher-bar {
+    background: #0b192c;
+    color: #fff;
+    padding: 8px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #1e3a5f;
+  }
+  .biz-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .biz-btn {
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .biz-btn.active.hotel {
+    background: #15803d;
+    color: #fff;
+    border-color: #4ade80;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.35);
+  }
+  .biz-btn.active.fish {
+    background: #0369a1;
+    color: #fff;
+    border-color: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+  }
+  .biz-btn.active.canteen {
+    background: #b45309;
+    color: #fff;
+    border-color: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+  }
+  .biz-badge {
+    font-size: 0.8rem;
+    color: #93c5fd;
+    font-weight: 600;
+  }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  header.fish-mode { background: #0c4a6e; }
+  header.canteen-mode { background: #78350f; }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+  header small { opacity: 0.88; font-size: 0.85rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input[type="text"], input[type="number"], button, textarea {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid #fff;
+    transition: 0.15s;
+  }
+  button:hover { background: #e2e8f0; }
+  button.btn-green { background: #15803d; color: #fff; border-color: #15803d; }
+  button.btn-green:hover { background: #166534; }
+  button.btn-wa { background: #16a34a; color: #fff; border-color: #16a34a; }
+  button.btn-wa:hover { background: #15803d; }
+  button.btn-blue { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.btn-blue:hover { background: #1d4ed8; }
+  button.btn-red { background: #dc2626; color: #fff; border-color: #dc2626; }
+  button.btn-red:hover { background: #b91c1c; }
+  button.btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+  button.btn-amber:hover { background: #b45309; }
+
+  .tabs {
+    display: flex;
+    background: #e2e8f0;
+    padding: 8px 20px 0;
+    gap: 6px;
+    border-bottom: 2px solid var(--primary);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: #cbd5e1;
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.06);
+  }
+
+  .container { padding: 16px 20px; max-width: 100%; }
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--card);
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .card .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .card .val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--primary); }
+  .card.profit .val { color: var(--accent); }
+  .card.loss .val { color: var(--danger); }
+
+  .tab-panel { display: none; background: var(--card); border-radius: 8px; padding: 14px; border: 1px solid var(--border); }
+  .tab-panel.active { display: block; }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-header h2 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+
+  .group-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .group-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #94a3b8;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .group-pill.active {
+    background: #1e3a5f;
+    color: #fff;
+    border-color: #1e3a5f;
+  }
+  .group-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .group-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+  }
+  .group-box .g-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: #334155; }
+  .group-box .g-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; color: #1e3a5f; }
+
+  /* WhatsApp & Pakka Shop Bill Folder */
+  .wa-bill-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .wa-bill-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .wa-bill-top h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    color: #14532d;
+  }
+  .wa-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .wa-toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.82rem;
+    color: #14532d;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .bill-design-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  @media (max-width: 900px) {
+    .bill-design-grid { grid-template-columns: 1fr; }
+  }
+  .shop-invoice-box {
+    background: #ffffff;
+    border: 2px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .inv-header {
+    text-align: center;
+    border-bottom: 2px dashed #94a3b8;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .inv-header h4 {
+    margin: 0;
+    font-size: 1.12rem;
+    color: #0f172a;
+    letter-spacing: 0.6px;
+  }
+  .inv-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #334155;
+    margin-top: 4px;
+    font-weight: 700;
+  }
+  .inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 6px;
+  }
+  .inv-table th {
+    position: static;
+    background: #1e3a5f;
+    color: #fff;
+    padding: 5px 6px;
+    text-align: left;
+  }
+  .inv-table th.num, .inv-table td.num {
+    text-align: right;
+  }
+  .inv-table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .inv-table tr.inv-grand td {
+    background: #dcfce7;
+    color: #14532d;
+    font-weight: 800;
+    font-size: 0.92rem;
+    border-top: 2px solid #15803d;
+    border-bottom: 2px solid #15803d;
+  }
+  .card-no-input {
+    width: 72px !important;
+    padding: 2px 4px !important;
+    font-size: 0.78rem !important;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 4px !important;
+    text-align: center !important;
+    background: #f8fafc !important;
+    font-weight: 700;
+  }
+  .wa-preview {
+    width: 100%;
+    min-height: 245px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 10px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.83rem;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  .quick-send-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .quick-card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  /* Khata Search Bar */
+  .khata-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .khata-search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 7px 12px;
+    border: 1px solid #60a5fa;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .khata-match-badge {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e40af;
+    background: #dbeafe;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  th.col-highlight {
+    outline: 2px solid #f59e0b;
+    background-color: #d97706 !important;
+    color: #ffffff !important;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 65vh;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: right;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #1e3a5f;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+  }
+  th.sticky-col, td.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #f8fafc;
+    text-align: left;
+    font-weight: 700;
+    border-right: 2px solid #94a3b8;
+  }
+  th.sticky-col { z-index: 4; background: #0f294a; color: #fff; }
+
+  th.col-sale { background: #3f6212; }
+  th.col-total-sale { background: #15803d; }
+  th.col-bk { background: #1d4ed8; }
+  th.col-exp { background: #9f1239; }
+  th.col-lagat { background: #b45309; }
+  th.col-inc { background: #065f46; }
+  th.grp-vishal { background: #1d4ed8; }
+  th.grp-ssg { background: #0f766e; }
+  th.grp-other { background: #9f1239; }
+
+  td input {
+    width: 78px;
+    padding: 3px 5px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    text-align: right;
+    font-size: 0.85rem;
+    background: transparent;
+  }
+  td input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  td.calc {
+    background: #f1f5f9;
+    font-weight: 700;
+  }
+  td.calc-green { background: #dcfce7; color: #166534; font-weight: 700; }
+  td.calc-red { background: #fee2e2; color: #991b1b; font-weight: 700; }
+  td.calc-amber { background: #fef3c7; color: #92400e; font-weight: 700; }
+
+  tr.total-row td {
+    position: sticky;
+    bottom: 0;
+    background: #1e293b;
+    color: #fff;
+    font-weight: 800;
+    z-index: 2;
+  }
+  tr.total-row td.sticky-col {
+    z-index: 4;
+    background: #0f172a;
+  }
+
+  .staff-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .staff-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+  }
+  .staff-box h4 { margin: 0 0 6px; color: var(--primary); }
+  .att-select { padding: 2px 4px; font-size: 0.82rem; font-weight: 700; }
+  .status-msg {
+    font-size: 0.82rem;
+    color: #bbf7d0;
+    font-weight: 600;
+  }
+  .month-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.12);
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Dukaan Switcher: Hotel Mai vs Anil Fish Shop vs Canteen -->
+<div class="biz-switcher-bar">
+  <div class="biz-tabs">
+    <span style="font-size:0.85rem;font-weight:700;color:#cbd5e1;margin-right:4px;">DUKAAN CHUNEIN:</span>
+    <button id="bizBtn-hotel" class="biz-btn hotel active" onclick="switchBusiness('hotel')">🏨 1. HOTEL MAI (Hotel Hisab)</button>
+    <button id="bizBtn-fish" class="biz-btn fish" onclick="switchBusiness('fish')">🐟 2. ANIL FISH SHOP (Anil Dec 26)</button>
+    <button id="bizBtn-canteen" class="biz-btn canteen" onclick="switchBusiness('canteen')">☕ 3. CANTEEN (Canteen Hisab)</button>
+  </div>
+  <div class="biz-badge" id="bizActiveNote">Abhi khula hai: HOTEL MAI — Pakka Dukaan Bill (Sr. No, Card No, Naam, Payment & Total)</div>
+</div>
+
+<header id="mainHeader">
+  <div>
+    <h1 id="appTitle">HOTEL MAI — Pakka Bill & Hotel Hisab App</h1>
+    <small id="appSubtitle">Serial Wise Bill (Sr. No, Card No, Naam, Payment & Kul Total) WhatsApp Par Bhejein</small>
+  </div>
+  <div class="toolbar">
+    <span id="saveStatus" class="status-msg">✓ Saved</span>
+    <div class="month-bar">
+      <button onclick="stepMonth(-1)" title="Pichla Mahina">◀ Pichla</button>
+      <select id="monthSelect" onchange="changeMonth()"></select>
+      <select id="yearSelect" onchange="changeYear()"></select>
+      <button class="btn-amber" onclick="stepMonth(1)" title="Agla Mahina">Agla ▶</button>
+    </div>
+    <button class="btn-blue" onclick="exportAllCSV()">⬇ Excel / CSV</button>
+    <button onclick="backupJSON()">💾 Backup (Teeno Dukaan)</button>
+    <button onclick="document.getElementById('restoreInput').click()">📂 Restore</button>
+    <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreJSON(event)">
+  </div>
+</header>
+
+<div class="tabs">
+  <button id="nav-daily" class="tab-btn active" onclick="switchTab('daily', this)">1. DAILY (Sale & P/L)</button>
+  <button id="nav-khata" class="tab-btn" onclick="switchTab('khata', this)">2. KHATA & PAKKA BILL</button>
+  <button id="nav-cbill" class="tab-btn" onclick="switchTab('cbill', this)">2B. C BILL (VCL / VPI)</button>
+  <button id="nav-att" class="tab-btn" onclick="switchTab('att', this)">3. ATT. (Staff Haziri)</button>
+  <button id="nav-lala" class="tab-btn" onclick="switchTab('lala', this)">4. LALA (Dena & Market Leni)</button>
+</div>
+
+<div class="container">
+  <div class="summary-cards" id="summaryCards"></div>
+
+  <!-- TAB 1: DAILY -->
+  <div id="tab-daily" class="tab-panel active">
+    <div class="panel-header">
+      <h2 id="dailyHeading">DAILY HISAB — Sale, Lagat & Income</h2>
+      <div id="dailyFormulaNote" style="font-size:0.82rem;color:var(--muted);"></div>
+    </div>
+    <div class="table-wrap">
+      <table id="dailyTable"></table>
+    </div>
+  </div>
+
+  <!-- TAB 2: KHATA & PAKKA BILL -->
+  <div id="tab-khata" class="tab-panel">
+    <div class="panel-header">
+      <h2 id="khataHeading">KHATA — Daily Credit Record & Pakka Shop Bill</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <select id="newKhataGroup" style="display:none;">
+          <option value="vishal">Vishal Paper Mill</option>
+          <option value="ssg">SSG Paper Mill</option>
+          <option value="other">Other Banda</option>
+        </select>
+        <input type="text" id="newKhataParty" placeholder="Naya Naam + Card No (e.g. RAM 45)">
+        <button class="btn-green" onclick="addKhataParty()">+ Party Jodein</button>
+      </div>
+    </div>
+
+    <!-- WHATSAPP & PAKKA BILL FOLDER -->
+    <div class="wa-bill-box" id="waBillFolder">
+      <div class="wa-bill-top">
+        <h3>🧾 DUKAAN KA PAKKA BILL & WHATSAPP FOLDER — Sr. No, Card No, Naam, Payment & Kul Total</h3>
+        <span style="font-size:0.78rem;color:#166534;font-weight:700;">Dukaan: <span id="waShopLabel">HOTEL MAI</span> | Mahina: <span id="waMonthLabel">December 2026</span></span>
+      </div>
+
+      <div class="wa-controls">
+        <select id="waBillScope" onchange="onWaScopeChange()">
+          <option value="group_vishal">1. Vishal Paper Mill Contractor Bill (Pure Mahine Ka)</option>
+          <option value="group_ssg">2. SSG Paper Mill Contractor Bill (Pure Mahine Ka)</option>
+          <option value="group_other">3. Other Banda Khata Bill (Pure Mahine Ka)</option>
+          <option value="single_party">4. Kisi Ek Banda / Party Ka Bill</option>
+        </select>
+
+        <select id="waSinglePartySelect" style="display:none;" onchange="onWaSinglePartyChange()"></select>
+
+        <input type="text" id="waPhoneInput" placeholder="Contractor WhatsApp No. (e.g. 9876543210)" style="width:230px;" onchange="saveWaPhoneForCurrentSelection()">
+
+        <button class="btn-wa" onclick="sendSelectedWaBill()">🟢 WhatsApp Par Bill Bhejein</button>
+        <button class="btn-blue" onclick="copyWaBillText()">📋 Bill Copy Karein</button>
+        <button class="btn-amber" onclick="printInvoiceBill()">🖨️ Bil Print / PDF Save</button>
+      </div>
+
+      <div class="wa-toggle-row">
+        <label style="cursor:pointer;"><input type="checkbox" id="chkHideZeroBill" checked onchange="refreshWaBillPreview()"> Sirf Jinka Payment Baaki Hai Unhe Dikhayein (Zero ₹ Chhupayein)</label>
+        <span style="color:#475569;">| Card No. box mein likhein/badlein — apne aap save ho jayega!</span>
+      </div>
+
+      <div class="bill-design-grid">
+        <!-- Left: Visual Shop Invoice Table -->
+        <div class="shop-invoice-box" id="shopInvoiceVisual"></div>
+
+        <!-- Right: WhatsApp Formatted Message Preview -->
+        <div>
+          <div style="font-size:0.8rem;font-weight:800;color:#14532d;margin-bottom:4px;">📲 WhatsApp Par Jane Wala Pakka Bill:</div>
+          <textarea id="waBillPreview" class="wa-preview" readonly></textarea>
+        </div>
+      </div>
+
+      <div id="hotelQuickContractorCards" class="quick-send-grid"></div>
+    </div>
+
+    <!-- KHATA SEARCH BAR -->
+    <div class="khata-search-bar" id="khataSearchBar">
+      <strong style="font-size:0.88rem;color:#1e3a5f;">🔍 Banda / Party Search:</strong>
+      <input type="text" id="khataSearchInput" class="khata-search-input" placeholder="Naam ya Card No likhein (jaise SURJIT, 76, BIPIN, VISHAL, BK, SUBHAN)..." oninput="onKhataSearchInput()">
+      <button class="btn-blue" onclick="focusMatchedKhataParty()">🔎 Dhundhein / Scroll</button>
+      <button onclick="clearKhataSearch()">✕ Clear</button>
+      <span id="khataSearchStatus" class="khata-match-badge">Sabhi Party Dikha Rahe Hain</span>
+    </div>
+
+    <div class="group-pills" id="khataGroupPills" style="display:none;">
+      <button class="group-pill active" data-grp="all" onclick="setKhataView('all', this)">Sab Ek Saath (All)</button>
+      <button class="group-pill" data-grp="vishal" onclick="setKhataView('vishal', this)">Vishal Paper Mill</button>
+      <button class="group-pill" data-grp="ssg" onclick="setKhataView('ssg', this)">SSG Paper Mill</button>
+      <button class="group-pill" data-grp="other" onclick="setKhataView('other', this)">Other Banda</button>
+    </div>
+
+    <div class="group-summary-strip" id="khataGroupSummary" style="display:none;"></div>
+
+    <div class="table-wrap">
+      <table id="khataTable"></table>
+    </div>
+  </div>
+
+  <!-- TAB 2B: C BILL (VCL & VPI — VISHAL PAPER MILL & VISHAL COATERS PVT LTD BILL) -->
+  <div id="tab-cbill" class="tab-panel">
+    <div class="panel-header">
+      <div>
+        <h2 id="cbillHeading">C BILL — VISHAL PAPER MILL & VISHAL COATERS PVT LTD BILL</h2>
+        <small id="cbillSubNote" style="color:var(--muted);">Daily VCL & VPI Bill Amount — TOTAL = VCL + VPI (WhatsApp Pakka Bill Bhejein)</small>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <button class="btn-blue" onclick="syncCBillFromKhata()">↻ Khata (Vishal / SSG) Se Auto-Fill Karein</button>
+        <button class="btn-amber" onclick="printCBillSheet()">🖨️ C Bill Print</button>
+      </div>
+    </div>
+
+    <div class="wa-bill-box" style="background:#eff6ff;border-color:#93c5fd;">
+      <div class="wa-bill-top">
+        <h3 style="color:#1e3a8a;">🧾 VISHAL PAPER MILL & VISHAL COATERS PVT LTD — C BILL (VCL / VPI) WHATSAPP</h3>
+        <span style="font-size:0.8rem;font-weight:700;color:#1e40af;">Mahina: <span id="cbillMonthLabel">December 2026</span></span>
+      </div>
+      <div class="wa-controls">
+        <input type="text" id="cbillWaPhone" placeholder="Party / Mill WhatsApp No. (e.g. 9876543210)" style="width:240px;" onchange="saveCBillWaPhone()">
+        <button class="btn-wa" onclick="sendCBillWhatsApp()">🟢 WhatsApp Par C Bill Bhejein</button>
+        <button class="btn-blue" onclick="copyCBillText()">📋 C Bill Copy Karein</button>
+      </div>
+      <textarea id="cbillWaPreview" class="wa-preview" style="min-height:140px;border-color:#bfdbfe;" readonly></textarea>
+    </div>
+
+    <div class="table-wrap">
+      <table id="cbillTable"></table>
+    </div>
+  </div>
+
+  <!-- TAB 3: ATT. -->
+  <div id="tab-att" class="tab-panel">
+    <div class="panel-header">
+      <h2>ATT. — Staff Haziri, Per Day Rate, Advance & Balance</h2>
+      <div>
+        <input type="text" id="newStaffName" placeholder="Staff Naam">
+        <input type="number" id="newStaffSalary" placeholder="Monthly Salary (₹)" style="width:150px;">
+        <button class="btn-green" onclick="addStaffMember()">+ Staff Jodein</button>
+      </div>
+    </div>
+    <div class="staff-card-grid" id="staffSummaryGrid"></div>
+    <div class="table-wrap">
+      <table id="attTable"></table>
+    </div>
+  </div>
+
+  <!-- TAB 4: LALA -->
+  <div id="tab-lala" class="tab-panel">
+    <div class="panel-header">
+      <h2>LALA — Dena (Suppliers/Expenses) aur Market Se Leni</h2>
+      <div>
+        <button class="btn-green" onclick="addLalaRow('dena')">+ Naya Dena Party</button>
+        <button class="btn-blue" onclick="addLalaRow('leni')">+ Naya Market Leni</button>
+        <button class="btn-amber" onclick="syncLalaFromPrevMonth()">↻ Pichle Mahine Ka Balance Laayein</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="lalaTable"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'hotl_mai_anil_fish_canteen_v3';
+const PREV_KEYS = [
+  'hotl_mai_and_anil_fish_v2',
+  'hotl_mai_and_anil_fish_v1',
+  'hotl_mai_hisab_app_v3',
+  'hotl_mai_hisab_app_v2',
+  'hotl_mai_hisab_app_v1'
+];
+
+const MONTH_NAMES = [
+  '', 'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+const GROUP_LABELS = {
+  vishal: 'Vishal Paper Mill',
+  ssg: 'SSG Paper Mill',
+  other: 'Other Banda'
+};
+
+/* ---------------- HOTEL MAI DEFAULTS ---------------- */
+const HOTEL_KHATA_GROUPS = {
+  vishal: [
+    'BK CREDIT', 'SURJIT 76', 'BIPIN RAM 39', 'RITA 20', 'PRITPAL',
+    'BALVER JI', 'LALA 07', 'SANJAY SV', 'AKHILESH', 'ANITA 03',
+    'RANI BT', 'GULAB', 'KALA DRIVER', 'SUNIL 37', 'RAHUL JANDU',
+    'LUCKY JI', 'SUBHAN', 'SUNITA G', 'RAVI 30'
+  ],
+  ssg: [
+    'SAJIDA 53', 'SATYAM', 'SANNI SSG', 'SANGITA 41', 'DIMPAL',
+    'SANNI SV', 'SONU DRIVER', 'VIKASH DRIVER', 'VICKY 25', 'SOEB 90',
+    'ASHA 54', 'ARJUN DRIVER', 'RAVI 30', 'MD VAHID'
+  ],
+  other: [
+    'RAJU', 'TINKA', 'CHOTO', 'MITTO', 'SARITA CANTIN',
+    'SPINDER DJ', 'HARINDER GOPAL', 'BHOLA TENT', 'MANTU', 'GAYTRY',
+    'GOKHUL', 'JONI', 'SUMESH R', 'GURDHYAN KARIGHA', 'BK CASH'
+  ]
+};
+
+const HOTEL_STAFF = [
+  { name: 'RAM SRN', monthly: 17500 },
+  { name: 'SANJAY', monthly: 17500 },
+  { name: 'GAYTRY', monthly: 12000 }
+];
+
+const HOTEL_LALA_DENA = [
+  { name: 'GOPAL', prevBal: 44190, added: 54765, paid: 0 },
+  { name: 'GURMANDI', prevBal: 3352, added: 0, paid: 0 },
+  { name: 'BIJLI', prevBal: 5050, added: 2550, paid: 1550 },
+  { name: 'RENT', prevBal: 8600, added: 4000, paid: 0 },
+  { name: 'RAM SHARAN', prevBal: 5500, added: 6100, paid: 0 },
+  { name: 'SUBOD', prevBal: 30500, added: 17000, paid: 20000 },
+  { name: 'GAYTRY', prevBal: 0, added: 0, paid: 0 },
+  { name: 'SANDEEP', prevBal: 0, added: 2400, paid: 2700 },
+  { name: 'ANIL KA DENA', prevBal: 0, added: 0, paid: 0 },
+  { name: 'CANTEEN KA DENA', prevBal: 0, added: 0, paid: 0 },
+  { name: 'MITHAI WALA', prevBal: 0, added: 0, paid: 0 },
+  { name: 'GAS WALA', prevBal: 2250, added: 0, paid: 0 },
+  { name: 'MASALA WALA', prevBal: 0, added: 0, paid: 500 }
+];
+
+const HOTEL_LALA_LENI = [
+  { name: 'BK VIHAL', prevBal: 0, added: 96257, paid: 0 },
+  { name: 'TINKA', prevBal: 0, added: 1830, paid: 0 }
+];
+
+/* ---------------- ANIL FISH SHOP DEFAULTS ---------------- */
+const FISH_KHATA_PARTIES = [
+  'BK OFFICE', 'BK PERSNL', 'SUBHAN', 'SURJIT 76', 'PINTU 30',
+  'SUNIL 37', 'SUBOD', 'JONI', 'RAHUL SHEETAL', 'VIKSH DRIVER',
+  'ARJUN DRIVER', 'GOLO 62', 'CANTEEN', 'RAM DHYAN', 'ARJUN 56'
+];
+
+const FISH_STAFF = [
+  { name: 'MANTU JI', monthly: 15000 },
+  { name: 'LALA CHOTU', monthly: 15000 },
+  { name: 'GURDHIAN', monthly: 15000 }
+];
+
+const FISH_LALA_DENA = [
+  { name: 'FISH SUPPLIER', prevBal: 0, added: 0, paid: 0 },
+  { name: 'MEET SUPPLIER', prevBal: 0, added: 0, paid: 0 },
+  { name: 'MANDI', prevBal: 0, added: 0, paid: 0 },
+  { name: 'RENT', prevBal: 0, added: 0, paid: 0 },
+  { name: 'KHANA', prevBal: 0, added: 0, paid: 0 },
+  { name: 'BIJLI', prevBal: 0, added: 0, paid: 0 }
+];
+
+const FISH_LALA_LENI = [];
+
+/* ---------------- CANTEEN DEFAULTS ---------------- */
+const CANTEEN_KHATA_GROUPS = {
+  vishal: [
+    'BK CREDIT', 'SURJIT 76', 'BIPIN RAM 39', 'RITA 20', 'PRITPAL',
+    'BALVER JI', 'LALA 07', 'SANJAY SV', 'AKHILESH', 'ANITA 03',
+    'RANI BT', 'GULAB', 'KALA DRIVER', 'SUNIL 37', 'RAHUL JANDU',
+    'LUCKY JI', 'SUBHAN', 'SUNITA G', 'RAVI 30'
+  ],
+  ssg: [
+    'SAJIDA 53', 'SATYAM', 'SANNI SSG', 'SANGITA 41', 'DIMPAL',
+    'SANNI SV', 'SONU DRIVER', 'VIKASH DRIVER', 'VICKY 25', 'SOEB 90',
+    'ASHA 54', 'ARJUN DRIVER', 'RAVI 30', 'MD VAHID'
+  ],
+  other: [
+    'HOTEL MAI', 'ANIL FISH', 'RAJU', 'TINKA', 'CHOTO',
+    'MANTU', 'GAYTRY', 'GOKHUL', 'JONI', 'BK CASH'
+  ]
+};
+
+const CANTEEN_STAFF = [
+  { name: 'SARITA CANTIN', monthly: 12000 },
+  { name: 'HELPER', monthly: 10000 }
+];
+
+const CANTEEN_LALA_DENA = [
+  { name: 'HOTEL MAI DENA', prevBal: 0, added: 0, paid: 0 },
+  { name: 'RASHAN / KIRANA', prevBal: 0, added: 0, paid: 0 },
+  { name: 'DOODH / CHAI PATTI', prevBal: 0, added: 0, paid: 0 },
+  { name: 'GAS WALA', prevBal: 0, added: 0, paid: 0 }
+];
+
+const CANTEEN_LALA_LENI = [
+  { name: 'HOTEL MAI LENI', prevBal: 0, added: 0, paid: 0 },
+  { name: 'BK VISHAL', prevBal: 0, added: 0, paid: 0 }
+];
+
+let activeKhataGroup = 'all';
+let khataSearchQuery = '';
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month, 0).getDate();
+}
+
+function formatDateStr(day, month, year) {
+  const dd = String(day).padStart(2, '0');
+  const mm = String(month).padStart(2, '0');
+  return `${dd}-${mm}-${year}`;
+}
+
+function makeKey(year, month) {
+  return `${year}-${String(month).padStart(2, '0')}`;
+}
+
+function getPrevKey(year, month) {
+  let py = year, pm = month - 1;
+  if (pm < 1) { pm = 12; py -= 1; }
+  return makeKey(py, pm);
+}
+
+function cloneGroups(srcGroups, fallbackGroups = HOTEL_KHATA_GROUPS) {
+  return {
+    vishal: [...(srcGroups && srcGroups.vishal ? srcGroups.vishal : fallbackGroups.vishal)],
+    ssg: [...(srcGroups && srcGroups.ssg ? srcGroups.ssg : fallbackGroups.ssg)],
+    other: [...(srcGroups && srcGroups.other ? srcGroups.other : fallbackGroups.other)]
+  };
+}
+
+function createMonthData(bizType, year, month, sourceMonth = null) {
+  const days = getDaysInMonth(year, month);
+  const daily = [];
+
+  for (let d = 1; d <= days; d++) {
+    if (bizType === 'fish') {
+      daily.push({
+        date: formatDateStr(d, month, year),
+        cash: 0, online: 0, credit: 0,
+        bkDiya: 0, bkLiya: 0,
+        fish: 0, meet: 0, mandi: 0, rent: 0, khana: 0, bijli: 0, staf: 0
+      });
+    } else if (bizType === 'canteen') {
+      daily.push({
+        date: formatDateStr(d, month, year),
+        cash: 0, online: 0, companyBill: 0, credit: 0, samanBacha: 0, anilDiya: 0, hotelDiya: 0,
+        bkDiya: 0, bkLiya: 0,
+        rashan: 0, hotelAyaa: 0, doodhChai: 0, mandi: 0, staf: 0, creditDena: 0, rent: 0, bijli: 0
+      });
+    } else {
+      daily.push({
+        date: formatDateStr(d, month, year),
+        cash: 0, online: 0, credit: 0, samanBacha: 0, cantinDiya: 0,
+        bkDiya: 0, bkLiya: 0,
+        rashan: 0, cantinAyaa: 0, mandi: 0, staf: 0, creditDena: 0, rent: 0, bijli: 0
+      });
+    }
+  }
+
+  const khata = {};
+  for (let d = 1; d <= days; d++) {
+    khata[formatDateStr(d, month, year)] = {};
+  }
+
+  let khataGroups = null;
+  let khataParties = null;
+
+  if (bizType === 'fish') {
+    khataParties = sourceMonth && sourceMonth.khataParties
+      ? [...sourceMonth.khataParties]
+      : [...FISH_KHATA_PARTIES];
+    for (let d = 1; d <= days; d++) {
+      const dt = formatDateStr(d, month, year);
+      khataParties.forEach(p => khata[dt][p] = 0);
+    }
+  } else {
+    const defGrps = bizType === 'canteen' ? CANTEEN_KHATA_GROUPS : HOTEL_KHATA_GROUPS;
+    khataGroups = sourceMonth && sourceMonth.khataGroups
+      ? cloneGroups(sourceMonth.khataGroups, defGrps)
+      : cloneGroups(sourceMonth && sourceMonth.khataParties ? { vishal: sourceMonth.khataParties } : null, defGrps);
+    for (let d = 1; d <= days; d++) {
+      const dt = formatDateStr(d, month, year);
+      ['vishal', 'ssg', 'other'].forEach(grp => {
+        khataGroups[grp].forEach(p => {
+          khata[dt][`${grp}::${p}`] = 0;
+        });
+      });
+    }
+  }
+
+  const defaultStaff = bizType === 'fish' ? FISH_STAFF : (bizType === 'canteen' ? CANTEEN_STAFF : HOTEL_STAFF);
+  const staff = sourceMonth && sourceMonth.staff
+    ? JSON.parse(JSON.stringify(sourceMonth.staff))
+    : JSON.parse(JSON.stringify(defaultStaff));
+
+  const att = {};
+  for (let d = 1; d <= days; d++) {
+    const dt = formatDateStr(d, month, year);
+    att[dt] = {};
+    staff.forEach(s => {
+      att[dt][s.name] = { present: 0, adv: 0 };
+    });
+  }
+
+  const defDena = bizType === 'fish' ? FISH_LALA_DENA : (bizType === 'canteen' ? CANTEEN_LALA_DENA : HOTEL_LALA_DENA);
+  const defLeni = bizType === 'fish' ? FISH_LALA_LENI : (bizType === 'canteen' ? CANTEEN_LALA_LENI : HOTEL_LALA_LENI);
+
+  const dena = sourceMonth && sourceMonth.dena
+    ? sourceMonth.dena.map(r => ({
+        name: r.name,
+        prevBal: Math.max(0, (Number(r.prevBal)||0) + (Number(r.added)||0) - (Number(r.paid)||0)),
+        added: 0,
+        paid: 0
+      }))
+    : JSON.parse(JSON.stringify(defDena));
+
+  const leni = sourceMonth && sourceMonth.leni
+    ? sourceMonth.leni.map(r => ({
+        name: r.name,
+        prevBal: Math.max(0, (Number(r.prevBal)||0) + (Number(r.added)||0) - (Number(r.paid)||0)),
+        added: 0,
+        paid: 0
+      }))
+    : JSON.parse(JSON.stringify(defLeni));
+
+  const cBill = {};
+  for (let d = 1; d <= days; d++) {
+    const dt = formatDateStr(d, month, year);
+    cBill[dt] = { vcl: 0, vpi: 0 };
+  }
+  return { year, month, daily, khataGroups, khataParties, khata, cBill, staff, att, dena, leni };
+}
+
+function createEmptyBizStore(bizType) {
+  return {
+    currentMonth: '2026-12',
+    waContacts: {},
+    partyCards: {},
+    months: {
+      '2026-12': createMonthData(bizType, 2026, 12)
+    }
+  };
+}
+
+let rootState = loadRootState();
+
+function normalizeBizStore(store, bizType) {
+  if (!store || !store.months) return createEmptyBizStore(bizType);
+  if (!store.waContacts) store.waContacts = {};
+  if (!store.partyCards) store.partyCards = {};
+  if (!store.currentMonth) store.currentMonth = '2026-12';
+  if (bizType === 'canteen') {
+    Object.values(store.months).forEach(mObj => {
+      if (mObj && Array.isArray(mObj.daily)) {
+        mObj.daily.forEach(d => {
+          if (d.companyBill === undefined) d.companyBill = 0;
+          if (d.anilDiya === undefined) d.anilDiya = 0;
+        });
+      }
+    });
+  }
+  return store;
+}
+
+function loadRootState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.businesses) {
+        return {
+          activeBiz: parsed.activeBiz || 'hotel',
+          businesses: {
+            hotel: normalizeBizStore(parsed.businesses.hotel, 'hotel'),
+            fish: normalizeBizStore(parsed.businesses.fish, 'fish'),
+            canteen: normalizeBizStore(parsed.businesses.canteen, 'canteen')
+          }
+        };
+      }
+    }
+    for (const k of PREV_KEYS) {
+      const old = localStorage.getItem(k);
+      if (old) {
+        const oldParsed = JSON.parse(old);
+        if (oldParsed && oldParsed.businesses) {
+          return {
+            activeBiz: oldParsed.activeBiz || 'hotel',
+            businesses: {
+              hotel: normalizeBizStore(oldParsed.businesses.hotel, 'hotel'),
+              fish: normalizeBizStore(oldParsed.businesses.fish, 'fish'),
+              canteen: normalizeBizStore(oldParsed.businesses.canteen, 'canteen')
+            }
+          };
+        }
+        if (oldParsed && oldParsed.months) {
+          return {
+            activeBiz: 'hotel',
+            businesses: {
+              hotel: normalizeBizStore(oldParsed, 'hotel'),
+              fish: createEmptyBizStore('fish'),
+              canteen: createEmptyBizStore('canteen')
+            }
+          };
+        }
+      }
+    }
+  } catch (e) {}
+
+  return {
+    activeBiz: 'hotel',
+    businesses: {
+      hotel: createEmptyBizStore('hotel'),
+      fish: createEmptyBizStore('fish'),
+      canteen: createEmptyBizStore('canteen')
+    }
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState));
+  const el = document.getElementById('saveStatus');
+  el.textContent = '✓ Auto-Saved (' + new Date().toLocaleTimeString() + ')';
+}
+
+function getActiveBiz() {
+  return rootState.activeBiz || 'hotel';
+}
+
+function getBizStore() {
+  const biz = getActiveBiz();
+  if (!rootState.businesses[biz]) {
+    rootState.businesses[biz] = createEmptyBizStore(biz);
+  }
+  return rootState.businesses[biz];
+}
+
+function ensureMonthExists(year, month) {
+  const bizType = getActiveBiz();
+  const store = getBizStore();
+  const key = makeKey(year, month);
+  if (!store.months[key]) {
+    const prevKey = getPrevKey(year, month);
+    let source = store.months[prevKey] || null;
+    if (!source) {
+      const sortedKeys = Object.keys(store.months).sort();
+      const earlier = sortedKeys.filter(k => k < key);
+      if (earlier.length > 0) {
+        source = store.months[earlier[earlier.length - 1]];
+      } else if (sortedKeys.length > 0) {
+        source = store.months[sortedKeys[sortedKeys.length - 1]];
+      }
+    }
+    store.months[key] = createMonthData(bizType, year, month, source);
+    saveState();
+  }
+  return store.months[key];
+}
+
+function getCur() {
+  const store = getBizStore();
+  const [y, m] = store.currentMonth.split('-').map(Number);
+  return ensureMonthExists(y, m);
+}
+
+function fmt(n) {
+  const num = Number(n) || 0;
+  return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function switchBusiness(bizType) {
+  rootState.activeBiz = bizType;
+  saveState();
+  renderAll();
+}
+
+function updateBizHeaderUI() {
+  const bizType = getActiveBiz();
+  const hdr = document.getElementById('mainHeader');
+  const hBtn = document.getElementById('bizBtn-hotel');
+  const fBtn = document.getElementById('bizBtn-fish');
+  const cBtn = document.getElementById('bizBtn-canteen');
+  const note = document.getElementById('bizActiveNote');
+  const title = document.getElementById('appTitle');
+  const sub = document.getElementById('appSubtitle');
+  const khataHead = document.getElementById('khataHeading');
+  const groupPills = document.getElementById('khataGroupPills');
+  const groupSum = document.getElementById('khataGroupSummary');
+  const newGrpSel = document.getElementById('newKhataGroup');
+  const formulaNote = document.getElementById('dailyFormulaNote');
+  const waScopeSel = document.getElementById('waBillScope');
+  const quickCards = document.getElementById('hotelQuickContractorCards');
+
+  hdr.classList.remove('fish-mode', 'canteen-mode');
+  hBtn.classList.remove('active');
+  fBtn.classList.remove('active');
+  cBtn.classList.remove('active');
+
+  if (bizType === 'fish') {
+    hdr.classList.add('fish-mode');
+    fBtn.classList.add('active');
+    note.textContent = 'Abhi khula hai: ANIL FISH SHOP — Pakka Dukaan Bill (Sr. No, Card No, Naam, Payment & Total)';
+    title.textContent = 'ANIL FISH SHOP — Pakka Bill & Hisab App';
+    sub.textContent = 'Serial Wise Bill (Sr. No, Card No, Naam, Payment & Kul Total) WhatsApp Par Bhejein';
+    khataHead.textContent = 'KHATA — Anil Fish Shop Udhari & Pakka Shop Bill';
+    groupPills.style.display = 'none';
+    groupSum.style.display = 'none';
+    newGrpSel.style.display = 'none';
+    quickCards.style.display = 'none';
+    waScopeSel.innerHTML = `
+      <option value="fish_all">1. Anil Fish Shop — Pure Mahine Ka Sabhi Khata Bill</option>
+      <option value="single_party">2. Kisi Ek Banda / Party Ka Bill</option>
+    `;
+    formulaNote.innerHTML = '<strong>Formula:</strong> Total Sale = Cash + Online + Credit + BK Diya | Total Lagat = BK Liya + Fish + Meet + Mandi + Rent + Khana + Bijli + Staf | P/L = Total Sale − Total Lagat';
+  } else if (bizType === 'canteen') {
+    hdr.classList.add('canteen-mode');
+    cBtn.classList.add('active');
+    note.textContent = 'Abhi khula hai: VISHAL CONTEEN (+91 88378 52171) — Cash/Khata Bill (Bill No. 1 se shuru)';
+    title.textContent = 'VISHAL CONTEEN — Pakka Bill & Canteen Hisab App';
+    sub.textContent = 'Ph: +91 88378 52171 | SSG, Vishal & Other Bill (Bill No. 1 se Shuru)';
+    khataHead.textContent = 'KHATA — Vishal Conteen Udhari (Vishal, SSG & Other Banda)';
+    groupPills.style.display = 'flex';
+    groupSum.style.display = 'grid';
+    newGrpSel.style.display = 'inline-block';
+    quickCards.style.display = 'grid';
+    waScopeSel.innerHTML = `
+      <option value="group_vishal">1. Vishal Paper Mill Bill (Vishal Conteen)</option>
+      <option value="group_ssg">2. SSG Paper Mill Bill (Vishal Conteen)</option>
+      <option value="group_other">3. Other Banda Bill (Vishal Conteen)</option>
+      <option value="single_party">4. Kisi Ek Banda / Party Ka Bill</option>
+    `;
+    formulaNote.innerHTML = '<strong>Formula:</strong> Total Sale = Cash Sale + Online Sale + Company Bill (VCL+VPI) + Credit + Saman Bacha + Anil Ko Diya + Hotel Ko Diya | Total Lagat = Rashan + Hotel Se Ayaa + Doodh/Chai + Mandi + Staf + Credit Dena | Income = Total Sale − Total Lagat';
+  } else {
+    hBtn.classList.add('active');
+    note.textContent = 'Abhi khula hai: HOTEL MAI — Pakka Dukaan Bill (Sr. No, Card No, Naam, Payment & Total)';
+    title.textContent = 'HOTEL MAI — Pakka Bill & Hotel Hisab App';
+    sub.textContent = 'Serial Wise Bill (Sr. No, Card No, Naam, Payment & Kul Total) WhatsApp Par Bhejein';
+    khataHead.textContent = 'KHATA — Vishal Paper Mill, SSG Paper Mill & Other Udhari';
+    groupPills.style.display = 'flex';
+    groupSum.style.display = 'grid';
+    newGrpSel.style.display = 'inline-block';
+    quickCards.style.display = 'grid';
+    waScopeSel.innerHTML = `
+      <option value="group_vishal">1. Vishal Paper Mill Contractor Bill (Pure Mahine Ka)</option>
+      <option value="group_ssg">2. SSG Paper Mill Contractor Bill (Pure Mahine Ka)</option>
+      <option value="group_other">3. Other Banda Khata Bill (Pure Mahine Ka)</option>
+      <option value="single_party">4. Kisi Ek Banda / Party Ka Bill</option>
+    `;
+    formulaNote.innerHTML = '<strong>Formula:</strong> Total Sale = Cash + Online + Credit + Saman Bacha + Cantin Ko Diya + BK Diya | Total Lagat = Rashan + Cantin Se Ayaa + Mandi + Staf + Credit Dena + Rent + Bijli + BK Liya | Income = Total Sale − Total Lagat';
+  }
+}
+
+function getBizDisplayName() {
+  const b = getActiveBiz();
+  if (b === 'fish') return 'ANIL FISH SHOP';
+  if (b === 'canteen') return 'VISHAL CONTEEN';
+  return 'HOTEL MAI';
+}
+
+function getBizPhone() {
+  const b = getActiveBiz();
+  if (b === 'canteen') return '+91 88378 52171';
+  return '';
+}
+
+function renderMonthYearSelectors() {
+  const store = getBizStore();
+  const [curY, curM] = store.currentMonth.split('-').map(Number);
+
+  const mSel = document.getElementById('monthSelect');
+  mSel.innerHTML = '';
+  for (let m = 1; m <= 12; m++) {
+    const opt = document.createElement('option');
+    opt.value = m;
+    const hasData = !!store.months[makeKey(curY, m)];
+    opt.textContent = `${MONTH_NAMES[m]}${hasData ? ' ●' : ''}`;
+    if (m === curM) opt.selected = true;
+    mSel.appendChild(opt);
+  }
+
+  const ySel = document.getElementById('yearSelect');
+  ySel.innerHTML = '';
+  for (let y = 2025; y <= 2035; y++) {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    if (y === curY) opt.selected = true;
+    ySel.appendChild(opt);
+  }
+
+  const bizLabel = getBizDisplayName();
+  document.getElementById('dailyHeading').textContent =
+    `${bizLabel} — DAILY HISAB (${MONTH_NAMES[curM]} ${curY})`;
+  document.getElementById('waShopLabel').textContent = bizLabel;
+  document.getElementById('waMonthLabel').textContent = `${MONTH_NAMES[curM]} ${curY}`;
+}
+
+function selectMonthYear(year, month) {
+  const store = getBizStore();
+  ensureMonthExists(year, month);
+  store.currentMonth = makeKey(year, month);
+  saveState();
+  renderAll();
+}
+
+function changeMonth() {
+  const y = Number(document.getElementById('yearSelect').value);
+  const m = Number(document.getElementById('monthSelect').value);
+  selectMonthYear(y, m);
+}
+
+function changeYear() {
+  const y = Number(document.getElementById('yearSelect').value);
+  const m = Number(document.getElementById('monthSelect').value);
+  selectMonthYear(y, m);
+}
+
+function stepMonth(delta) {
+  const store = getBizStore();
+  let [y, m] = store.currentMonth.split('-').map(Number);
+  m += delta;
+  if (m > 12) { m = 1; y += 1; }
+  if (m < 1) { m = 12; y -= 1; }
+  if (y < 2025 || y > 2035) return;
+  selectMonthYear(y, m);
+}
+
+function syncLalaFromPrevMonth() {
+  const store = getBizStore();
+  const [y, m] = store.currentMonth.split('-').map(Number);
+  const prevKey = getPrevKey(y, m);
+  const prev = store.months[prevKey];
+  if (!prev) {
+    alert('Pichle mahine ka koi record nahi mila!');
+    return;
+  }
+  if (!confirm(`Kya aap ${prevKey} ka baki balance is mahine (${store.currentMonth}) ke Pichle Balance mein update karna chahte hain?`)) {
+    return;
+  }
+  const cur = getCur();
+  cur.dena = prev.dena.map(r => {
+    const existing = cur.dena.find(x => x.name === r.name);
+    const carry = Math.max(0, (Number(r.prevBal)||0) + (Number(r.added)||0) - (Number(r.paid)||0));
+    return { name: r.name, prevBal: carry, added: existing ? existing.added : 0, paid: existing ? existing.paid : 0 };
+  });
+  cur.leni = prev.leni.map(r => {
+    const existing = cur.leni.find(x => x.name === r.name);
+    const carry = Math.max(0, (Number(r.prevBal)||0) + (Number(r.added)||0) - (Number(r.paid)||0));
+    return { name: r.name, prevBal: carry, added: existing ? existing.added : 0, paid: existing ? existing.paid : 0 };
+  });
+  saveState();
+  renderLala();
+  renderSummaryCards();
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+}
+
+function calcDailyRow(r) {
+  const bizType = getActiveBiz();
+  if (bizType === 'fish') {
+    const totalSale = (Number(r.cash)||0) + (Number(r.online)||0) + (Number(r.credit)||0) + (Number(r.bkDiya)||0);
+    const totalLagat = (Number(r.bkLiya)||0) + (Number(r.fish)||0) + (Number(r.meet)||0) + (Number(r.mandi)||0) + (Number(r.rent)||0) + (Number(r.khana)||0) + (Number(r.bijli)||0) + (Number(r.staf)||0);
+    const income = totalSale - totalLagat;
+    return { totalSale, totalLagat, income };
+  }
+  if (bizType === 'canteen') {
+    const totalSale = (Number(r.cash)||0) + (Number(r.online)||0) + (Number(r.companyBill)||0) + (Number(r.credit)||0) + (Number(r.samanBacha)||0) + (Number(r.anilDiya)||0) + (Number(r.hotelDiya)||0);
+    const totalLagat = (Number(r.bkLiya)||0) + (Number(r.rashan)||0) + (Number(r.hotelAyaa)||0) + (Number(r.doodhChai)||0) + (Number(r.mandi)||0) + (Number(r.staf)||0) + (Number(r.creditDena)||0);
+    const income = totalSale - totalLagat;
+    return { totalSale, totalLagat, income };
+  }
+  const totalSale = (Number(r.cash)||0) + (Number(r.online)||0) + (Number(r.credit)||0) + (Number(r.samanBacha)||0) + (Number(r.cantinDiya)||0) + (Number(r.bkDiya)||0);
+  const totalLagat = (Number(r.bkLiya)||0) + (Number(r.rashan)||0) + (Number(r.cantinAyaa)||0) + (Number(r.mandi)||0) + (Number(r.staf)||0) + (Number(r.creditDena)||0) + (Number(r.rent)||0) + (Number(r.bijli)||0);
+  const income = totalSale - totalLagat;
+  return { totalSale, totalLagat, income };
+}
+
+function renderSummaryCards() {
+  const cur = getCur();
+  let sumSale = 0, sumLagat = 0, sumCash = 0, sumOnline = 0, sumCredit = 0;
+  cur.daily.forEach(r => {
+    const c = calcDailyRow(r);
+    sumSale += c.totalSale;
+    sumLagat += c.totalLagat;
+    sumCash += Number(r.cash)||0;
+    sumOnline += Number(r.online)||0;
+    sumCredit += Number(r.credit)||0;
+  });
+  const netProfit = sumSale - sumLagat;
+
+  let totalDenaBal = 0;
+  cur.dena.forEach(r => totalDenaBal += (Number(r.prevBal)||0) + (Number(r.added)||0) - (Number(r.paid)||0));
+
+  let totalLeniBal = 0;
+  cur.leni.forEach(r => totalLeniBal += (Number(r.prevBal)||0) + (Number(r.added)||0) - (Number(r.paid)||0));
+
+  const html = `
+    <div class="card"><div class="label">Total Sale (${MONTH_NAMES[cur.month]})</div><div class="val">₹ ${fmt(sumSale)}</div></div>
+    <div class="card"><div class="label">Total Lagat / Kharcha</div><div class="val">₹ ${fmt(sumLagat)}</div></div>
+    <div class="card ${netProfit >= 0 ? 'profit' : 'loss'}">
+      <div class="label">${netProfit >= 0 ? 'Net Profit (P/L)' : 'Net Loss (P/L)'}</div>
+      <div class="val">₹ ${fmt(netProfit)}</div>
+    </div>
+    <div class="card"><div class="label">Cash / Online / Credit</div><div class="val" style="font-size:0.95rem;">₹${fmt(sumCash)} / ₹${fmt(sumOnline)} / ₹${fmt(sumCredit)}</div></div>
+    <div class="card"><div class="label">Dena Balance</div><div class="val" style="color:#991b1b;">₹ ${fmt(totalDenaBal)}</div></div>
+    <div class="card"><div class="label">Leni Balance</div><div class="val" style="color:#166534;">₹ ${fmt(totalLeniBal)}</div></div>
+  `;
+  document.getElementById('summaryCards').innerHTML = html;
+}
+
+/* ---------------- 1. DAILY TABLE ---------------- */
+function getDailyCols() {
+  const biz = getActiveBiz();
+  if (biz === 'fish') {
+    return [
+      { key: 'cash', label: 'CASH', cls: 'col-sale' },
+      { key: 'online', label: 'ONLINE', cls: 'col-sale' },
+      { key: 'credit', label: 'CREDIT', cls: 'col-sale' },
+      { key: 'totalSale', label: 'TOTAL', cls: 'col-total-sale', calc: true },
+      { key: 'bkDiya', label: 'BK DIYA', cls: 'col-bk' },
+      { key: 'bkLiya', label: 'BK LIYA', cls: 'col-bk' },
+      { key: 'fish', label: 'FISH', cls: 'col-exp' },
+      { key: 'meet', label: 'MEET', cls: 'col-exp' },
+      { key: 'mandi', label: 'MANDI', cls: 'col-exp' },
+      { key: 'rent', label: 'RENT', cls: 'col-exp' },
+      { key: 'khana', label: 'KHANA', cls: 'col-exp' },
+      { key: 'bijli', label: 'BIJLI', cls: 'col-exp' },
+      { key: 'staf', label: 'STAF', cls: 'col-exp' },
+      { key: 'totalLagat', label: 'TOTAL LAGAT', cls: 'col-lagat', calc: true },
+      { key: 'income', label: 'P/L', cls: 'col-inc', calc: true }
+    ];
+  }
+  if (biz === 'canteen') {
+    return [
+      { key: 'cash', label: 'CASH SALE', cls: 'col-sale' },
+      { key: 'online', label: 'ONLINE SALE', cls: 'col-sale' },
+      { key: 'companyBill', label: 'COMPANY BILL', cls: 'col-sale' },
+      { key: 'credit', label: 'CREDIT', cls: 'col-sale' },
+      { key: 'samanBacha', label: 'SAMAN BACHA / STOK', cls: 'col-sale' },
+      { key: 'anilDiya', label: 'ANIL KO DIYA', cls: 'col-sale' },
+      { key: 'hotelDiya', label: 'HOTEL KO DIYA', cls: 'col-sale' },
+      { key: 'totalSale', label: 'TOTAL SALE', cls: 'col-total-sale', calc: true },
+      { key: 'bkDiya', label: 'BK DIYA', cls: 'col-bk' },
+      { key: 'bkLiya', label: 'BK LIYA', cls: 'col-bk' },
+      { key: 'rashan', label: 'RASHAN', cls: 'col-exp' },
+      { key: 'hotelAyaa', label: 'HOTEL SE AYAA', cls: 'col-exp' },
+      { key: 'doodhChai', label: 'DOODH / CHAI', cls: 'col-exp' },
+      { key: 'mandi', label: 'MANDI/MARKIT', cls: 'col-exp' },
+      { key: 'staf', label: 'STAF', cls: 'col-exp' },
+      { key: 'creditDena', label: 'CREDIT DENA', cls: 'col-exp' },
+      { key: 'totalLagat', label: 'TOTAL LAGAT', cls: 'col-lagat', calc: true },
+      { key: 'income', label: 'INCOME (P/L)', cls: 'col-inc', calc: true }
+    ];
+  }
+  return [
+    { key: 'cash', label: 'CASH SALE', cls: 'col-sale' },
+    { key: 'online', label: 'ONLINE SALE', cls: 'col-sale' },
+    { key: 'credit', label: 'CREDIT', cls: 'col-sale' },
+    { key: 'samanBacha', label: 'SAMAN BACHA', cls: 'col-sale' },
+    { key: 'cantinDiya', label: 'CANTIN KO DIYA', cls: 'col-sale' },
+    { key: 'totalSale', label: 'TOTAL SALE', cls: 'col-total-sale', calc: true },
+    { key: 'bkDiya', label: 'BK DIYA', cls: 'col-bk' },
+    { key: 'bkLiya', label: 'BK LIYA', cls: 'col-bk' },
+    { key: 'rashan', label: 'RASHAN', cls: 'col-exp' },
+    { key: 'cantinAyaa', label: 'CANTIN SE AYAA', cls: 'col-exp' },
+    { key: 'mandi', label: 'MANDI/MARKIT', cls: 'col-exp' },
+    { key: 'staf', label: 'STAF', cls: 'col-exp' },
+    { key: 'creditDena', label: 'CREDIT DENA', cls: 'col-exp' },
+    { key: 'rent', label: 'RENT', cls: 'col-exp' },
+    { key: 'bijli', label: 'BIJLI', cls: 'col-exp' },
+    { key: 'totalLagat', label: 'TOTAL LAGAT', cls: 'col-lagat', calc: true },
+    { key: 'income', label: 'INCOME (P/L)', cls: 'col-inc', calc: true }
+  ];
+}
+
+function renderDaily() {
+  const cur = getCur();
+  const cols = getDailyCols();
+
+  let thead = '<thead><tr><th class="sticky-col">DATE</th>';
+  cols.forEach(c => thead += `<th class="${c.cls}">${c.label}</th>`);
+  thead += '</tr></thead>';
+
+  const totals = {};
+  cols.forEach(c => totals[c.key] = 0);
+
+  let tbody = '<tbody>';
+  cur.daily.forEach((row, idx) => {
+    const calc = calcDailyRow(row);
+    tbody += `<tr><td class="sticky-col">${row.date}</td>`;
+    cols.forEach(c => {
+      if (c.calc) {
+        const val = calc[c.key];
+        totals[c.key] += val;
+        let tdCls = 'calc';
+        if (c.key === 'totalSale') tdCls = 'calc-green';
+        if (c.key === 'totalLagat') tdCls = 'calc-amber';
+        if (c.key === 'income') tdCls = val >= 0 ? 'calc-green' : 'calc-red';
+        tbody += `<td class="${tdCls}">${fmt(val)}</td>`;
+      } else {
+        const val = Number(row[c.key]) || 0;
+        totals[c.key] += val;
+        tbody += `<td><input type="number" step="any" value="${val === 0 ? '' : val}" placeholder="0" onchange="updateDaily(${idx}, '${c.key}', this.value)"></td>`;
+      }
+    });
+    tbody += '</tr>';
+  });
+
+  tbody += '<tr class="total-row"><td class="sticky-col">TOTAL</td>';
+  cols.forEach(c => {
+    tbody += `<td>${fmt(totals[c.key])}</td>`;
+  });
+  tbody += '</tr></tbody>';
+
+  document.getElementById('dailyTable').innerHTML = thead + tbody;
+}
+
+function updateDaily(idx, key, val) {
+  const cur = getCur();
+  cur.daily[idx][key] = parseFloat(val) || 0;
+  saveState();
+  renderDaily();
+  renderSummaryCards();
+}
+
+/* ---------------- 2. KHATA & PAKKA BILL ---------------- */
+function setKhataView(grp, btn) {
+  activeKhataGroup = grp;
+  document.querySelectorAll('.group-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (grp !== 'all') {
+    document.getElementById('newKhataGroup').value = grp;
+  }
+  renderKhata();
+}
+
+function getGroupedPartyEntries(monthObj) {
+  const defGrps = getActiveBiz() === 'canteen' ? CANTEEN_KHATA_GROUPS : HOTEL_KHATA_GROUPS;
+  const groups = cloneGroups(monthObj.khataGroups, defGrps);
+  const list = [];
+  ['vishal', 'ssg', 'other'].forEach(grp => {
+    groups[grp].forEach(name => {
+      list.push({ grp, name, uid: `${grp}::${name}` });
+    });
+  });
+  return list;
+}
+
+function getCellVal(monthObj, dt, ent) {
+  if (!monthObj.khata || !monthObj.khata[dt]) return 0;
+  if (getActiveBiz() === 'fish') {
+    return Number(monthObj.khata[dt][ent.name]) || 0;
+  }
+  if (monthObj.khata[dt][ent.uid] !== undefined) return Number(monthObj.khata[dt][ent.uid]) || 0;
+  if (ent.grp === 'vishal' && monthObj.khata[dt][ent.name] !== undefined) return Number(monthObj.khata[dt][ent.name]) || 0;
+  return 0;
+}
+
+function setCellVal(monthObj, dt, ent, val) {
+  if (!monthObj.khata[dt]) monthObj.khata[dt] = {};
+  if (getActiveBiz() === 'fish') {
+    monthObj.khata[dt][ent.name] = parseFloat(val) || 0;
+  } else {
+    monthObj.khata[dt][ent.uid] = parseFloat(val) || 0;
+  }
+}
+
+function splitNameAndCard(rawName, savedCardMap, uid) {
+  if (savedCardMap && savedCardMap[uid] !== undefined && savedCardMap[uid] !== '') {
+    return { cleanName: rawName, cardNo: savedCardMap[uid] };
+  }
+  const m = String(rawName || '').trim().match(/^(.*?)\s+(\d{1,4})$/);
+  if (m) {
+    return { cleanName: m[1].trim(), cardNo: m[2] };
+  }
+  return { cleanName: String(rawName || '').trim(), cardNo: '-' };
+}
+
+function updatePartyCardNo(uid, val) {
+  const store = getBizStore();
+  if (!store.partyCards) store.partyCards = {};
+  store.partyCards[uid] = val.trim();
+  saveState();
+  refreshWaBillPreview();
+}
+
+function getContactKeyForSelection() {
+  const scope = document.getElementById('waBillScope').value;
+  if (scope === 'single_party') {
+    return 'party::' + (document.getElementById('waSinglePartySelect').value || '');
+  }
+  return 'scope::' + scope;
+}
+
+function onWaSinglePartyChange() {
+  const store = getBizStore();
+  const cKey = getContactKeyForSelection();
+  document.getElementById('waPhoneInput').value = (store.waContacts && store.waContacts[cKey]) || '';
+  refreshWaBillPreview();
+}
+
+function onWaScopeChange() {
+  const scope = document.getElementById('waBillScope').value;
+  const singleSel = document.getElementById('waSinglePartySelect');
+  const cur = getCur();
+
+  if (scope === 'single_party') {
+    singleSel.style.display = 'inline-block';
+    const entries = getActiveBiz() === 'fish'
+      ? (cur.khataParties || FISH_KHATA_PARTIES).map(n => ({ uid: `fish::${n}`, label: n }))
+      : getGroupedPartyEntries(cur).map(e => ({ uid: e.uid, label: `${e.name} (${GROUP_LABELS[e.grp]})` }));
+
+    const prevVal = singleSel.value;
+    singleSel.innerHTML = '';
+    entries.forEach(e => {
+      const opt = document.createElement('option');
+      opt.value = e.uid;
+      opt.textContent = e.label;
+      if (e.uid === prevVal) opt.selected = true;
+      singleSel.appendChild(opt);
+    });
+  } else {
+    singleSel.style.display = 'none';
+  }
+
+  const store = getBizStore();
+  const cKey = getContactKeyForSelection();
+  document.getElementById('waPhoneInput').value = (store.waContacts && store.waContacts[cKey]) || '';
+  refreshWaBillPreview();
+}
+
+function saveWaPhoneForCurrentSelection() {
+  const store = getBizStore();
+  if (!store.waContacts) store.waContacts = {};
+  const cKey = getContactKeyForSelection();
+  store.waContacts[cKey] = document.getElementById('waPhoneInput').value.trim();
+  saveState();
+}
+
+function getInvoiceData(scope, singleUid = '') {
+  const cur = getCur();
+  const store = getBizStore();
+  if (!store.partyCards) store.partyCards = {};
+  const [y, m] = store.currentMonth.split('-').map(Number);
+  const monthTitle = `${MONTH_NAMES[m]} ${y}`;
+  const biz = getActiveBiz();
+  const shopName = getBizDisplayName();
+  const phone = getBizPhone();
+  const hideZero = document.getElementById('chkHideZeroBill') ? document.getElementById('chkHideZeroBill').checked : true;
+  const isCanteen = (biz === 'canteen');
+  const billNo = isCanteen ? '1' : `${biz === 'fish' ? 'AF' : 'HM'}-${y}${String(m).padStart(2, '0')}`;
+
+  if (biz === 'fish') {
+    const parties = cur.khataParties || FISH_KHATA_PARTIES;
+    if (scope === 'single_party') {
+      const pName = singleUid.replace(/^fish::/, '');
+      const { cleanName, cardNo } = splitNameAndCard(pName, store.partyCards, singleUid);
+      let grand = 0;
+      const rows = [];
+      let sr = 1;
+      cur.daily.forEach(d => {
+        const v = getCellVal(cur, d.date, { grp: 'fish', name: pName, uid: singleUid });
+        if (v > 0) {
+          grand += v;
+          rows.push({ sr: sr++, date: d.date, cardNo, name: cleanName, uid: singleUid, amount: v, isDateRow: true });
+        }
+      });
+      return {
+        shopName, phone, isCanteen, monthTitle, billNo,
+        partyTitle: `${cleanName} (Card No: ${cardNo})`,
+        isSingle: true,
+        rows, grandTotal: grand
+      };
+    }
+
+    let grand = 0;
+    const rows = [];
+    let sr = 1;
+    parties.forEach(pName => {
+      const uid = `fish::${pName}`;
+      let pSum = 0;
+      cur.daily.forEach(d => {
+        pSum += getCellVal(cur, d.date, { grp: 'fish', name: pName, uid });
+      });
+      if (!hideZero || pSum > 0) {
+        const { cleanName, cardNo } = splitNameAndCard(pName, store.partyCards, uid);
+        grand += pSum;
+        rows.push({ sr: sr++, cardNo, name: cleanName, uid, amount: pSum, isDateRow: false });
+      }
+    });
+    return {
+      shopName, phone, isCanteen, monthTitle, billNo,
+      partyTitle: 'Anil Fish Shop — Pure Mahine Ka Khata Bill',
+      isSingle: false,
+      rows, grandTotal: grand
+    };
+  }
+
+  // HOTEL MAI & CANTEEN
+  const allEntries = getGroupedPartyEntries(cur);
+  if (scope === 'single_party') {
+    const ent = allEntries.find(e => e.uid === singleUid) || allEntries[0];
+    const { cleanName, cardNo } = splitNameAndCard(ent.name, store.partyCards, ent.uid);
+    let grand = 0;
+    const rows = [];
+    let sr = 1;
+    cur.daily.forEach(d => {
+      const v = getCellVal(cur, d.date, ent);
+      if (v > 0) {
+        grand += v;
+        rows.push({ sr: sr++, date: d.date, cardNo, name: cleanName, uid: ent.uid, amount: v, isDateRow: true });
+      }
+    });
+    return {
+      shopName, phone, isCanteen, monthTitle, billNo,
+      partyTitle: `${cleanName} | Card No: ${cardNo} (${GROUP_LABELS[ent.grp]})`,
+      isSingle: true,
+      rows, grandTotal: grand
+    };
+  }
+
+  const grpKey = scope.replace(/^group_/, '');
+  const grpEntries = allEntries.filter(e => e.grp === grpKey);
+  let grand = 0;
+  const rows = [];
+  let sr = 1;
+  grpEntries.forEach(ent => {
+    let pSum = 0;
+    cur.daily.forEach(d => {
+      pSum += getCellVal(cur, d.date, ent);
+    });
+    if (!hideZero || pSum > 0) {
+      const { cleanName, cardNo } = splitNameAndCard(ent.name, store.partyCards, ent.uid);
+      grand += pSum;
+      rows.push({ sr: sr++, cardNo, name: cleanName, uid: ent.uid, amount: pSum, isDateRow: false });
+    }
+  });
+
+  return {
+    shopName, phone, isCanteen, monthTitle, billNo,
+    partyTitle: `${GROUP_LABELS[grpKey]}`,
+    isSingle: false,
+    rows, grandTotal: grand
+  };
+}
+
+function buildMonthlyBillText(scope, singleUid = '') {
+  const inv = getInvoiceData(scope, singleUid);
+  let lines = [];
+  if (inv.isCanteen) {
+    lines.push(`*${inv.shopName}*`);
+    if (inv.phone) lines.push(`Ph : ${inv.phone}`);
+    lines.push(`Sl. No.: *${inv.billNo}*   |   *CASH BILL*   |   Date: ${inv.monthTitle}`);
+    lines.push(`To. M/s: *${inv.partyTitle}*`);
+    lines.push(`====================================`);
+    if (inv.isSingle) {
+      lines.push(`*S.No. | Date | Particulars (Card) | Amount Rs.*`);
+      lines.push(`------------------------------------`);
+      if (inv.rows.length === 0) {
+        lines.push(`(Is mahine koi entry nahi hai)`);
+      } else {
+        inv.rows.forEach(r => {
+          lines.push(`${r.sr}. ${r.date} | ${r.name} (Card ${r.cardNo}) — *₹${fmt(r.amount)}*`);
+        });
+      }
+    } else {
+      lines.push(`*S.No. | Card No. | Particulars | Amount Rs.*`);
+      lines.push(`------------------------------------`);
+      if (inv.rows.length === 0) {
+        lines.push(`(Is mahine koi entry nahi hai)`);
+      } else {
+        inv.rows.forEach(r => {
+          lines.push(`${r.sr}. Card ${r.cardNo} | *${r.name}* — *₹${fmt(r.amount)}*`);
+        });
+      }
+    }
+    lines.push(`====================================`);
+    lines.push(`*TOTAL AMOUNT: ₹${fmt(inv.grandTotal)}*`);
+    lines.push(`For *${inv.shopName}*`);
+    return lines.join('\n');
+  }
+
+  lines.push(`🧾 *${inv.shopName} — PAKKA KHATA BILL*`);
+  lines.push(`📄 *Bill No:* ${inv.billNo}   |   📅 *Mahina:* ${inv.monthTitle}`);
+  lines.push(`🏭 *Party:* ${inv.partyTitle}`);
+  lines.push(`====================================`);
+
+  if (inv.isSingle) {
+    lines.push(`*Sr. | Tarikh | Card No | Naam | Payment*`);
+    lines.push(`------------------------------------`);
+    if (inv.rows.length === 0) {
+      lines.push(`(Is mahine koi entry nahi hai)`);
+    } else {
+      inv.rows.forEach(r => {
+        lines.push(`${r.sr}. ${r.date} | Card: ${r.cardNo} | ${r.name} — *₹${fmt(r.amount)}*`);
+      });
+    }
+  } else {
+    lines.push(`*Sr. | Card No. | Banda Naam | Payment*`);
+    lines.push(`------------------------------------`);
+    if (inv.rows.length === 0) {
+      lines.push(`(Is mahine koi payment entry nahi hai)`);
+    } else {
+      inv.rows.forEach(r => {
+        lines.push(`${r.sr}. Card: *${r.cardNo}* | *${r.name}* — *₹${fmt(r.amount)}*`);
+      });
+    }
+  }
+
+  lines.push(`====================================`);
+  lines.push(`💰 *KUL TOTAL JOD (GRAND TOTAL): ₹${fmt(inv.grandTotal)}*`);
+  lines.push(`🙏 _Dhanyawad — ${inv.shopName}_`);
+  return lines.join('\n');
+}
+
+function renderVisualInvoice(scope, singleUid = '') {
+  const box = document.getElementById('shopInvoiceVisual');
+  if (!box) return;
+  const inv = getInvoiceData(scope, singleUid);
+  const todayStr = new Date().toLocaleDateString('en-IN');
+
+  let rowsHtml = '';
+  if (inv.rows.length === 0) {
+    rowsHtml = `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:12px;">Is mahine koi entry nahi hai (Upari checkbox uncheck karke sabhi naam dekh sakte hain)</td></tr>`;
+  } else if (inv.isSingle) {
+    inv.rows.forEach(r => {
+      rowsHtml += `
+        <tr>
+          <td><strong>${r.sr}</strong></td>
+          <td>${r.date}</td>
+          <td>${r.name} (Card: ${r.cardNo})</td>
+          <td class="num"><strong>₹ ${fmt(r.amount)}</strong></td>
+        </tr>
+      `;
+    });
+  } else {
+    inv.rows.forEach(r => {
+      const safeUid = r.uid.replace(/'/g, "\\'");
+      rowsHtml += `
+        <tr>
+          <td><strong>${r.sr}</strong></td>
+          <td><input type="text" class="card-no-input" value="${r.cardNo === '-' ? '' : r.cardNo}" placeholder="Card No" onchange="updatePartyCardNo('${safeUid}', this.value)"></td>
+          <td><strong>${r.name}</strong></td>
+          <td class="num"><strong>₹ ${fmt(r.amount)}</strong></td>
+        </tr>
+      `;
+    });
+  }
+
+  if (inv.isCanteen) {
+    box.innerHTML = `
+      <div class="inv-header" style="border-bottom:2px solid #0f172a;">
+        <h4 style="font-size:1.25rem;text-transform:uppercase;">${inv.shopName}</h4>
+        <div style="font-size:0.86rem;font-weight:800;color:#0f172a;margin-top:2px;">Ph : ${inv.phone}</div>
+        <div class="inv-meta" style="border-top:1px solid #475569;border-bottom:1px solid #475569;padding:5px 2px;margin-top:6px;">
+          <span>Sl. No.: ${inv.billNo}</span>
+          <span style="letter-spacing:0.8px;">CASH BILL</span>
+          <span>Date: ${todayStr} (${inv.monthTitle})</span>
+        </div>
+        <div style="text-align:left;font-size:0.86rem;font-weight:800;color:#0f172a;margin-top:6px;padding-bottom:3px;border-bottom:1px solid #64748b;">
+          To. M/s : ${inv.partyTitle}
+        </div>
+      </div>
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th style="width:48px;">S.No.</th>
+            <th style="width:88px;">${inv.isSingle ? 'Date' : 'Card No.'}</th>
+            <th>Particulars</th>
+            <th class="num" style="width:115px;">Amount Rs.</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+          <tr class="inv-grand">
+            <td colspan="3">TOTAL AMOUNT</td>
+            <td class="num">₹ ${fmt(inv.grandTotal)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="text-align:right;font-size:0.84rem;font-weight:800;color:#0f172a;margin-top:10px;padding-top:6px;border-top:1px dashed #64748b;">
+        For ${inv.shopName}
+      </div>
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="inv-header">
+      <h4>🧾 ${inv.shopName} — PAKKA BILL</h4>
+      <div style="font-size:0.84rem;font-weight:700;color:#1e3a5f;margin-top:2px;">${inv.partyTitle}</div>
+      <div class="inv-meta">
+        <span>Bill No: ${inv.billNo}</span>
+        <span>Mahina: ${inv.monthTitle}</span>
+        <span>Date: ${todayStr}</span>
+      </div>
+    </div>
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th style="width:45px;">Sr.</th>
+          <th style="width:95px;">${inv.isSingle ? 'Tarikh' : 'Card No.'}</th>
+          <th>${inv.isSingle ? 'Banda / Detail' : 'Banda Ka Naam'}</th>
+          <th class="num" style="width:110px;">Payment (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+        <tr class="inv-grand">
+          <td colspan="3">KUL TOTAL JOD (GRAND TOTAL)</td>
+          <td class="num">₹ ${fmt(inv.grandTotal)}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function printInvoiceBill() {
+  const inv = getInvoiceData(
+    document.getElementById('waBillScope').value,
+    document.getElementById('waSinglePartySelect').value
+  );
+  const invHtml = document.getElementById('shopInvoiceVisual').innerHTML;
+  const win = window.open('', '_blank', 'width=720,height=850');
+  win.document.write(`
+    <html>
+    <head>
+      <title>${inv.shopName} - Bill No ${inv.billNo}</title>
+      <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; color: #0f172a; }
+        .inv-header { text-align: center; border-bottom: 2px dashed #64748b; padding-bottom: 10px; margin-bottom: 12px; }
+        .inv-header h4 { margin: 0; font-size: 20px; }
+        .inv-meta { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; font-weight: 700; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th { background: #1e3a5f; color: #fff; padding: 8px; text-align: left; }
+        th.num, td.num { text-align: right; }
+        td { padding: 7px 8px; border-bottom: 1px solid #cbd5e1; }
+        tr.inv-grand td { background: #dcfce7; font-weight: 800; font-size: 16px; border-top: 2px solid #15803d; border-bottom: 2px solid #15803d; }
+        input { border: none; font-weight: 700; width: 65px; background: transparent; }
+      </style>
+    </head>
+    <body>${invHtml}<script>window.onload=function(){window.print();};<\/script></body>
+    </html>
+  `);
+  win.document.close();
+}
+
+function refreshWaBillPreview() {
+  const scope = document.getElementById('waBillScope').value;
+  const singleUid = document.getElementById('waSinglePartySelect').value;
+  document.getElementById('waBillPreview').value = buildMonthlyBillText(scope, singleUid);
+  renderVisualInvoice(scope, singleUid);
+}
+
+function openWhatsAppWithText(phoneRaw, text) {
+  let digits = (phoneRaw || '').replace(/\D/g, '');
+  if (digits.length === 10) digits = '91' + digits;
+  const encoded = encodeURIComponent(text);
+  const url = digits
+    ? `https://wa.me/${digits}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+  window.open(url, '_blank');
+}
+
+function sendSelectedWaBill() {
+  saveWaPhoneForCurrentSelection();
+  const phone = document.getElementById('waPhoneInput').value;
+  const text = document.getElementById('waBillPreview').value;
+  openWhatsAppWithText(phone, text);
+}
+
+function copyWaBillText() {
+  const ta = document.getElementById('waBillPreview');
+  ta.select();
+  document.execCommand('copy');
+  alert('Pakka Bill copy ho gaya hai! Ab WhatsApp mein paste kar sakte hain.');
+}
+
+function quickSendGroupBill(grpKey) {
+  document.getElementById('waBillScope').value = 'group_' + grpKey;
+  onWaScopeChange();
+  sendSelectedWaBill();
+}
+
+function renderHotelQuickCards() {
+  const box = document.getElementById('hotelQuickContractorCards');
+  if (getActiveBiz() === 'fish') {
+    box.innerHTML = '';
+    return;
+  }
+  const cur = getCur();
+  const store = getBizStore();
+  const allEntries = getGroupedPartyEntries(cur);
+
+  const cards = [
+    { key: 'vishal', title: '1. Vishal Paper Mill Contractor' },
+    { key: 'ssg', title: '2. SSG Paper Mill Contractor' },
+    { key: 'other', title: '3. Other Banda Khata' }
+  ];
+
+  box.innerHTML = cards.map(c => {
+    let sum = 0;
+    allEntries.filter(e => e.grp === c.key).forEach(ent => {
+      cur.daily.forEach(d => sum += getCellVal(cur, d.date, ent));
+    });
+    const savedNo = (store.waContacts && store.waContacts['scope::group_' + c.key]) || '';
+    return `
+      <div class="quick-card">
+        <div>
+          <strong>${c.title}</strong><br>
+          <span style="color:#166534;font-weight:800;">Mahina Total: ₹${fmt(sum)}</span>
+          ${savedNo ? `<br><small style="color:#475569;">No: ${savedNo}</small>` : ''}
+        </div>
+        <button class="btn-wa" style="padding:5px 9px;font-size:0.78rem;" onclick="quickSendGroupBill('${c.key}')">WhatsApp</button>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ---------------- KHATA SEARCH HELPERS ---------------- */
+function onKhataSearchInput() {
+  khataSearchQuery = (document.getElementById('khataSearchInput').value || '').trim().toUpperCase();
+  renderKhata();
+}
+
+function clearKhataSearch() {
+  khataSearchQuery = '';
+  const inp = document.getElementById('khataSearchInput');
+  if (inp) inp.value = '';
+  renderKhata();
+}
+
+function focusMatchedKhataParty() {
+  const inp = document.getElementById('khataSearchInput');
+  khataSearchQuery = (inp.value || '').trim().toUpperCase();
+  renderKhata();
+  if (!khataSearchQuery) {
+    inp.focus();
+    return;
+  }
+  const wrap = document.querySelector('#tab-khata .table-wrap');
+  const firstMatchTh = document.querySelector('#khataTable th[data-party-match="1"]');
+  if (wrap && firstMatchTh) {
+    const targetLeft = Math.max(0, firstMatchTh.offsetLeft - 140);
+    wrap.scrollTo({ left: targetLeft, behavior: 'smooth' });
+  }
+}
+
+function entryMatchesSearch(ent) {
+  if (!khataSearchQuery) return true;
+  const store = getBizStore();
+  const savedCard = (store.partyCards && store.partyCards[ent.uid]) || '';
+  const nameMatch = (ent.name || '').toUpperCase().includes(khataSearchQuery);
+  const cardMatch = String(savedCard).toUpperCase().includes(khataSearchQuery);
+  const grpMatch = (GROUP_LABELS[ent.grp] || '').toUpperCase().includes(khataSearchQuery);
+  return nameMatch || cardMatch || grpMatch;
+}
+
+function renderKhata() {
+  const cur = getCur();
+  const bizType = getActiveBiz();
+
+  if (bizType === 'fish') {
+    if (!cur.khataParties) cur.khataParties = [...FISH_KHATA_PARTIES];
+    const entries = cur.khataParties.map(name => ({ grp: 'fish', name, uid: `fish::${name}` }));
+    const filteredFish = entries.filter(entryMatchesSearch);
+    const activeFishList = filteredFish.length > 0 ? filteredFish : entries;
+
+    const statusEl = document.getElementById('khataSearchStatus');
+    if (statusEl) {
+      if (!khataSearchQuery) {
+        statusEl.textContent = `Kul ${entries.length} Party`;
+      } else if (filteredFish.length > 0) {
+        statusEl.textContent = `${filteredFish.length} Party Mili ("${khataSearchQuery}")`;
+      } else {
+        statusEl.textContent = `"${khataSearchQuery}" nahi mila — Sabhi dikha rahe hain`;
+      }
+    }
+
+    let thead = '<thead><tr><th class="sticky-col">DATE</th>';
+    activeFishList.forEach((ent, idx) => {
+      const safeName = ent.name.replace(/'/g, "\\'");
+      const isMatch = khataSearchQuery && entryMatchesSearch(ent);
+      thead += `<th ${isMatch ? 'data-party-match="1" class="col-highlight"' : ''}>${ent.name} <span style="cursor:pointer;color:#fca5a5;margin-left:4px;" title="Remove" onclick="removeKhataParty('fish', '${safeName}', ${idx})">×</span></th>`;
+    });
+    thead += '<th class="col-total-sale">DAILY TOTAL</th></tr></thead>';
+
+    const colTotals = {};
+    activeFishList.forEach(e => colTotals[e.uid] = 0);
+    let grandTotal = 0;
+
+    let tbody = '<tbody>';
+    cur.daily.forEach(dRow => {
+      const dt = dRow.date;
+      let rowSum = 0;
+      tbody += `<tr><td class="sticky-col">${dt}</td>`;
+      activeFishList.forEach(ent => {
+        const val = getCellVal(cur, dt, ent);
+        rowSum += val;
+        colTotals[ent.uid] += val;
+        const safeDt = dt.replace(/'/g, "\\'");
+        const safeName = ent.name.replace(/'/g, "\\'");
+        tbody += `<td><input type="number" step="any" value="${val === 0 ? '' : val}" placeholder="0" onchange="updateKhata('${safeDt}', 'fish', '${safeName}', this.value)"></td>`;
+      });
+      grandTotal += rowSum;
+      tbody += `<td class="calc-amber">${fmt(rowSum)}</td></tr>`;
+    });
+
+    tbody += '<tr class="total-row"><td class="sticky-col">TOTAL</td>';
+    activeFishList.forEach(ent => tbody += `<td>${fmt(colTotals[ent.uid])}</td>`);
+    tbody += `<td>${fmt(grandTotal)}</td></tr></tbody>`;
+
+    document.getElementById('khataTable').innerHTML = thead + tbody;
+    refreshWaBillPreview();
+    return;
+  }
+
+  // Hotel Mai & Canteen Khata
+  const allEntries = getGroupedPartyEntries(cur);
+  const grpTotals = { vishal: 0, ssg: 0, other: 0 };
+  cur.daily.forEach(dRow => {
+    const dt = dRow.date;
+    allEntries.forEach(ent => grpTotals[ent.grp] += getCellVal(cur, dt, ent));
+  });
+
+  document.getElementById('khataGroupSummary').innerHTML = `
+    <div class="group-box" style="border-left:4px solid #1d4ed8;">
+      <div class="g-title">Vishal Paper Mill Total</div>
+      <div class="g-val">₹ ${fmt(grpTotals.vishal)}</div>
+    </div>
+    <div class="group-box" style="border-left:4px solid #0f766e;">
+      <div class="g-title">SSG Paper Mill Total</div>
+      <div class="g-val">₹ ${fmt(grpTotals.ssg)}</div>
+    </div>
+    <div class="group-box" style="border-left:4px solid #9f1239;">
+      <div class="g-title">Other Banda Total</div>
+      <div class="g-val">₹ ${fmt(grpTotals.other)}</div>
+    </div>
+  `;
+
+  const groupFiltered = activeKhataGroup === 'all'
+    ? allEntries
+    : allEntries.filter(e => e.grp === activeKhataGroup);
+
+  const searchFiltered = groupFiltered.filter(entryMatchesSearch);
+  const visibleEntries = searchFiltered.length > 0 ? searchFiltered : groupFiltered;
+
+  const hStatusEl = document.getElementById('khataSearchStatus');
+  if (hStatusEl) {
+    if (!khataSearchQuery) {
+      hStatusEl.textContent = `Kul ${groupFiltered.length} Party`;
+    } else if (searchFiltered.length > 0) {
+      hStatusEl.textContent = `${searchFiltered.length} Banda Mila ("${khataSearchQuery}")`;
+    } else {
+      hStatusEl.textContent = `"${khataSearchQuery}" nahi mila — Sabhi dikha rahe hain`;
+    }
+  }
+
+  let thead = '<thead><tr><th class="sticky-col" rowspan="2">DATE</th>';
+  if (activeKhataGroup === 'all') {
+    ['vishal', 'ssg', 'other'].forEach(g => {
+      const cnt = visibleEntries.filter(e => e.grp === g).length;
+      if (cnt > 0) thead += `<th colspan="${cnt}" class="grp-${g}">${GROUP_LABELS[g].toUpperCase()}</th>`;
+    });
+    thead += '<th rowspan="2" class="col-total-sale">DAILY KHATA TOTAL</th></tr><tr>';
+  } else {
+    thead += `<th colspan="${visibleEntries.length}" class="grp-${activeKhataGroup}">${GROUP_LABELS[activeKhataGroup].toUpperCase()}</th>`;
+    thead += '<th rowspan="2" class="col-total-sale">GROUP DAILY TOTAL</th></tr><tr>';
+  }
+
+  visibleEntries.forEach((ent) => {
+    const safeName = ent.name.replace(/'/g, "\\'");
+    const isMatch = khataSearchQuery && entryMatchesSearch(ent);
+    thead += `<th ${isMatch ? 'data-party-match="1" class="col-highlight"' : ''}>${ent.name} <span style="cursor:pointer;color:#fca5a5;margin-left:4px;" title="Remove" onclick="removeKhataParty('${ent.grp}', '${safeName}')">×</span></th>`;
+  });
+  thead += '</tr></thead>';
+
+  const colTotals = {};
+  visibleEntries.forEach(e => colTotals[e.uid] = 0);
+  let grandTotal = 0;
+
+  let tbody = '<tbody>';
+  cur.daily.forEach(dRow => {
+    const dt = dRow.date;
+    let rowSum = 0;
+    tbody += `<tr><td class="sticky-col">${dt}</td>`;
+    visibleEntries.forEach(ent => {
+      const val = getCellVal(cur, dt, ent);
+      rowSum += val;
+      colTotals[ent.uid] += val;
+      const safeDt = dt.replace(/'/g, "\\'");
+      const safeName = ent.name.replace(/'/g, "\\'");
+      tbody += `<td><input type="number" step="any" value="${val === 0 ? '' : val}" placeholder="0" onchange="updateKhata('${safeDt}', '${ent.grp}', '${safeName}', this.value)"></td>`;
+    });
+    grandTotal += rowSum;
+    tbody += `<td class="calc-amber">${fmt(rowSum)}</td></tr>`;
+  });
+
+  tbody += '<tr class="total-row"><td class="sticky-col">PARTY TOTAL</td>';
+  visibleEntries.forEach(ent => tbody += `<td>${fmt(colTotals[ent.uid])}</td>`);
+  tbody += `<td>${fmt(grandTotal)}</td></tr></tbody>`;
+
+  document.getElementById('khataTable').innerHTML = thead + tbody;
+  renderHotelQuickCards();
+  refreshWaBillPreview();
+}
+
+function updateKhata(dt, grp, party, val) {
+  const cur = getCur();
+  setCellVal(cur, dt, { grp, name: party, uid: `${grp}::${party}` }, val);
+
+  let dayKhataSum = 0;
+  if (getActiveBiz() === 'fish') {
+    (cur.khataParties || []).forEach(p => {
+      dayKhataSum += getCellVal(cur, dt, { grp: 'fish', name: p, uid: `fish::${p}` });
+    });
+  } else {
+    getGroupedPartyEntries(cur).forEach(ent => {
+      dayKhataSum += getCellVal(cur, dt, ent);
+    });
+  }
+
+  const dObj = cur.daily.find(d => d.date === dt);
+  if (dObj) dObj.credit = dayKhataSum;
+
+  saveState();
+  renderKhata();
+  renderDaily();
+  renderSummaryCards();
+}
+
+function addKhataParty() {
+  const inp = document.getElementById('newKhataParty');
+  const name = inp.value.trim().toUpperCase();
+  if (!name) return;
+  const cur = getCur();
+
+  if (getActiveBiz() === 'fish') {
+    if (!cur.khataParties) cur.khataParties = [...FISH_KHATA_PARTIES];
+    if (!cur.khataParties.includes(name)) {
+      cur.khataParties.push(name);
+      cur.daily.forEach(d => setCellVal(cur, d.date, { grp: 'fish', name, uid: `fish::${name}` }, 0));
+    }
+  } else {
+    const grp = document.getElementById('newKhataGroup').value;
+    const defGrps = getActiveBiz() === 'canteen' ? CANTEEN_KHATA_GROUPS : HOTEL_KHATA_GROUPS;
+    if (!cur.khataGroups) cur.khataGroups = cloneGroups(null, defGrps);
+    if (!cur.khataGroups[grp].includes(name)) {
+      cur.khataGroups[grp].push(name);
+      cur.daily.forEach(d => setCellVal(cur, d.date, { grp, name, uid: `${grp}::${name}` }, 0));
+    }
+  }
+  inp.value = '';
+  saveState();
+  renderKhata();
+}
+
+function removeKhataParty(grp, name) {
+  const cur = getCur();
+  if (!confirm(`"${name}" ko Khata se hatana hai?`)) return;
+  if (getActiveBiz() === 'fish') {
+    cur.khataParties = (cur.khataParties || []).filter(x => x !== name);
+  } else {
+    cur.khataGroups[grp] = cur.khataGroups[grp].filter(x => x !== name);
+  }
+  saveState();
+  renderKhata();
+  renderSummaryCards();
+}
+
+/* ---------------- 3. ATT. (STAFF ATTENDANCE) ---------------- */
+function renderAtt() {
+  const cur = getCur();
+  const daysInMonth = cur.daily.length;
+
+  let cardsHtml = '';
+  cur.staff.forEach((s, sIdx) => {
+    const perDay = (Number(s.monthly) || 0) / daysInMonth;
+    let totalDays = 0, totalEarned = 0, totalAdv = 0;
+    cur.daily.forEach(d => {
+      const rec = (cur.att[d.date] && cur.att[d.date][s.name]) || { present: 0, adv: 0 };
+      totalDays += Number(rec.present) || 0;
+      totalEarned += (Number(rec.present) || 0) * perDay;
+      totalAdv += Number(rec.adv) || 0;
+    });
+    const bal = totalEarned - totalAdv;
+    cardsHtml += `
+      <div class="staff-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h4>${s.name}</h4>
+          <button class="btn-red" style="padding:2px 6px;font-size:0.75rem;" onclick="removeStaff(${sIdx})">Remove</button>
+        </div>
+        <div style="font-size:0.82rem;margin-bottom:4px;">
+          Monthly: ₹ <input type="number" value="${s.monthly}" style="width:85px;padding:2px 4px;" onchange="updateStaffSalary(${sIdx}, this.value)">
+          | Per Day: <strong>₹${perDay.toFixed(2)}</strong>
+        </div>
+        <div style="font-size:0.85rem;">
+          Haziri: <strong>${totalDays} din</strong> | Kamai: <strong>₹${fmt(totalEarned)}</strong> | Adv: <strong>₹${fmt(totalAdv)}</strong><br>
+          Net Balance: <strong style="color:${bal>=0?'#166534':'#991b1b'};font-size:0.95rem;">₹ ${fmt(bal)}</strong>
+        </div>
+      </div>
+    `;
+  });
+  document.getElementById('staffSummaryGrid').innerHTML = cardsHtml;
+
+  let thead = '<thead><tr><th class="sticky-col" rowspan="2">DATE</th>';
+  cur.staff.forEach(s => {
+    thead += `<th colspan="4" class="col-bk">${s.name}</th>`;
+  });
+  thead += '<th rowspan="2" class="col-lagat">DAILY STAF EXP</th></tr><tr>';
+  cur.staff.forEach(() => {
+    thead += '<th>DAY (1/0.5/0)</th><th>PER DAY</th><th>ADV</th><th>BALANCE</th>';
+  });
+  thead += '</tr></thead>';
+
+  let tbody = '<tbody>';
+  const runningBal = {};
+  cur.staff.forEach(s => runningBal[s.name] = 0);
+
+  cur.daily.forEach(d => {
+    const dt = d.date;
+    let dailyStaffExp = 0;
+    tbody += `<tr><td class="sticky-col">${dt}</td>`;
+    cur.staff.forEach(s => {
+      if (!cur.att[dt]) cur.att[dt] = {};
+      if (!cur.att[dt][s.name]) cur.att[dt][s.name] = { present: 0, adv: 0 };
+      const rec = cur.att[dt][s.name];
+      const perDayRate = (Number(s.monthly) || 0) / daysInMonth;
+      const earnedToday = (Number(rec.present) || 0) * perDayRate;
+      const advToday = Number(rec.adv) || 0;
+      runningBal[s.name] += (earnedToday - advToday);
+      dailyStaffExp += earnedToday;
+
+      tbody += `
+        <td>
+          <select class="att-select" onchange="updateAtt('${dt}', '${s.name.replace(/'/g, "\\'")}', 'present', this.value)">
+            <option value="0" ${rec.present==0?'selected':''}>0 (Absent)</option>
+            <option value="1" ${rec.present==1?'selected':''}>1 (Full)</option>
+            <option value="0.5" ${rec.present==0.5?'selected':''}>0.5 (Half)</option>
+          </select>
+        </td>
+        <td class="calc">${earnedToday.toFixed(2)}</td>
+        <td><input type="number" step="any" value="${advToday === 0 ? '' : advToday}" placeholder="0" onchange="updateAtt('${dt}', '${s.name.replace(/'/g, "\\'")}', 'adv', this.value)"></td>
+        <td class="calc-green">${runningBal[s.name].toFixed(2)}</td>
+      `;
+    });
+    tbody += `<td class="calc-amber">${dailyStaffExp.toFixed(2)}</td></tr>`;
+  });
+
+  tbody += '</tbody>';
+  document.getElementById('attTable').innerHTML = thead + tbody;
+}
+
+function updateAtt(dt, staffName, field, val) {
+  const cur = getCur();
+  if (!cur.att[dt]) cur.att[dt] = {};
+  if (!cur.att[dt][staffName]) cur.att[dt][staffName] = { present: 0, adv: 0 };
+  cur.att[dt][staffName][field] = parseFloat(val) || 0;
+
+  const daysInMonth = cur.daily.length;
+  let dayStaffSum = 0;
+  cur.staff.forEach(s => {
+    const rec = (cur.att[dt] && cur.att[dt][s.name]) || { present: 0, adv: 0 };
+    dayStaffSum += (Number(rec.present) || 0) * ((Number(s.monthly) || 0) / daysInMonth);
+  });
+  const dObj = cur.daily.find(d => d.date === dt);
+  if (dObj) dObj.staf = Math.round(dayStaffSum * 100) / 100;
+
+  saveState();
+  renderAtt();
+  renderDaily();
+  renderSummaryCards();
+}
+
+function updateStaffSalary(idx, val) {
+  const cur = getCur();
+  cur.staff[idx].monthly = parseFloat(val) || 0;
+  saveState();
+  renderAtt();
+}
+
+function addStaffMember() {
+  const nameInp = document.getElementById('newStaffName');
+  const salInp = document.getElementById('newStaffSalary');
+  const name = nameInp.value.trim().toUpperCase();
+  const monthly = parseFloat(salInp.value) || 15000;
+  if (!name) return;
+  const cur = getCur();
+  cur.staff.push({ name, monthly });
+  cur.daily.forEach(d => {
+    if (!cur.att[d.date]) cur.att[d.date] = {};
+    cur.att[d.date][name] = { present: 0, adv: 0 };
+  });
+  nameInp.value = '';
+  salInp.value = '';
+  saveState();
+  renderAtt();
+}
+
+function removeStaff(idx) {
+  const cur = getCur();
+  if (confirm(`Staff "${cur.staff[idx].name}" ko hatana hai?`)) {
+    cur.staff.splice(idx, 1);
+    saveState();
+    renderAtt();
+  }
+}
+
+/* ---------------- 4. LALA (DENA & MARKET SE LENI) ---------------- */
+function renderLala() {
+  const cur = getCur();
+
+  let html = `
+    <thead>
+      <tr>
+        <th class="sticky-col">SR / PARTY NAAM (DENA)</th>
+        <th>PICHLA BALANCE</th>
+        <th>NAYA BILL / JODA</th>
+        <th class="col-lagat">TOTAL DENA</th>
+        <th class="col-sale">DIYA / PAID</th>
+        <th class="col-inc">BAKI BALANCE</th>
+        <th>ACTION</th>
+      </tr>
+    </thead>
+    <tbody>
+  `;
+
+  let dPrev = 0, dAdd = 0, dTot = 0, dPaid = 0, dBal = 0;
+  cur.dena.forEach((r, idx) => {
+    const prev = Number(r.prevBal) || 0;
+    const add = Number(r.added) || 0;
+    const paid = Number(r.paid) || 0;
+    const tot = prev + add;
+    const bal = tot - paid;
+    dPrev += prev; dAdd += add; dTot += tot; dPaid += paid; dBal += bal;
+
+    html += `
+      <tr>
+        <td class="sticky-col">${idx + 1}. <input type="text" value="${r.name}" style="width:150px;text-align:left;font-weight:700;" onchange="updateLala('dena', ${idx}, 'name', this.value)"></td>
+        <td><input type="number" step="any" value="${prev}" onchange="updateLala('dena', ${idx}, 'prevBal', this.value)"></td>
+        <td><input type="number" step="any" value="${add}" onchange="updateLala('dena', ${idx}, 'added', this.value)"></td>
+        <td class="calc-amber">${fmt(tot)}</td>
+        <td><input type="number" step="any" value="${paid}" onchange="updateLala('dena', ${idx}, 'paid', this.value)"></td>
+        <td class="${bal > 0 ? 'calc-red' : 'calc-green'}">${fmt(bal)}</td>
+        <td style="text-align:center;"><button class="btn-red" style="padding:2px 6px;" onclick="removeLalaRow('dena', ${idx})">×</button></td>
+      </tr>
+    `;
+  });
+
+  html += `
+    <tr style="background:#334155;color:#fff;font-weight:800;">
+      <td class="sticky-col" style="background:#1e293b;color:#fff;">TOTAL DENA</td>
+      <td>${fmt(dPrev)}</td>
+      <td>${fmt(dAdd)}</td>
+      <td>${fmt(dTot)}</td>
+      <td>${fmt(dPaid)}</td>
+      <td>${fmt(dBal)}</td>
+      <td></td>
+    </tr>
+    <tr><td colspan="7" style="background:#0f294a;color:#fff;text-align:left;font-weight:800;padding:8px;">MARKIT SE LENI (Lena Hai)</td></tr>
+  `;
+
+  let lPrev = 0, lAdd = 0, lTot = 0, lPaid = 0, lBal = 0;
+  cur.leni.forEach((r, idx) => {
+    const prev = Number(r.prevBal) || 0;
+    const add = Number(r.added) || 0;
+    const paid = Number(r.paid) || 0;
+    const tot = prev + add;
+    const bal = tot - paid;
+    lPrev += prev; lAdd += add; lTot += tot; lPaid += paid; lBal += bal;
+
+    html += `
+      <tr>
+        <td class="sticky-col">${idx + 1}. <input type="text" value="${r.name}" style="width:150px;text-align:left;font-weight:700;" onchange="updateLala('leni', ${idx}, 'name', this.value)"></td>
+        <td><input type="number" step="any" value="${prev}" onchange="updateLala('leni', ${idx}, 'prevBal', this.value)"></td>
+        <td><input type="number" step="any" value="${add}" onchange="updateLala('leni', ${idx}, 'added', this.value)"></td>
+        <td class="calc-amber">${fmt(tot)}</td>
+        <td><input type="number" step="any" value="${paid}" onchange="updateLala('leni', ${idx}, 'paid', this.value)"></td>
+        <td class="calc-green">${fmt(bal)}</td>
+        <td style="text-align:center;"><button class="btn-red" style="padding:2px 6px;" onclick="removeLalaRow('leni', ${idx})">×</button></td>
+      </tr>
+    `;
+  });
+
+  html += `
+    <tr class="total-row">
+      <td class="sticky-col">TOTAL MARKIT SE LENI</td>
+      <td>${fmt(lPrev)}</td>
+      <td>${fmt(lAdd)}</td>
+      <td>${fmt(lTot)}</td>
+      <td>${fmt(lPaid)}</td>
+      <td>${fmt(lBal)}</td>
+      <td></td>
+    </tr>
+    </tbody>
+  `;
+
+  document.getElementById('lalaTable').innerHTML = html;
+}
+
+function updateLala(type, idx, field, val) {
+  const cur = getCur();
+  if (field === 'name') {
+    cur[type][idx][field] = val.toUpperCase();
+  } else {
+    cur[type][idx][field] = parseFloat(val) || 0;
+  }
+  saveState();
+  renderLala();
+  renderSummaryCards();
+}
+
+function addLalaRow(type) {
+  const name = prompt(type === 'dena' ? 'Naya Dena Party ka naam:' : 'Market se Leni Party ka naam:');
+  if (!name) return;
+  const cur = getCur();
+  cur[type].push({ name: name.trim().toUpperCase(), prevBal: 0, added: 0, paid: 0 });
+  saveState();
+  renderLala();
+}
+
+function removeLalaRow(type, idx) {
+  const cur = getCur();
+  if (confirm(`"${cur[type][idx].name}" ko hatana hai?`)) {
+    cur[type].splice(idx, 1);
+    saveState();
+    renderLala();
+    renderSummaryCards();
+  }
+}
+
+/* ---------------- EXPORT & BACKUP ---------------- */
+function exportAllCSV() {
+  const bizType = getActiveBiz();
+  const store = getBizStore();
+  const cur = getCur();
+  const prefix = bizType === 'fish' ? 'ANIL_FISH_SHOP' : (bizType === 'canteen' ? 'CANTEEN' : 'HOTEL_MAI');
+
+  let csv = `${prefix} HISAB REPORT - ${store.currentMonth}
+
+`;
+  csv += `=== 1. DAILY HISAB ===
+`;
+  if (bizType === 'fish') {
+    csv += `DATE,CASH,ONLINE,CREDIT,TOTAL,BK DIYA,BK LIYA,FISH,MEET,MANDI,RENT,KHANA,BIJLI,STAF,TOTAL LAGAT,P/L
+`;
+    cur.daily.forEach(r => {
+      const c = calcDailyRow(r);
+      csv += `${r.date},${r.cash},${r.online},${r.credit},${c.totalSale},${r.bkDiya},${r.bkLiya},${r.fish},${r.meet},${r.mandi},${r.rent},${r.khana},${r.bijli},${r.staf},${c.totalLagat},${c.income}
+`;
+    });
+  } else if (bizType === 'canteen') {
+    csv += `DATE,CASH SALE,ONLINE SALE,COMPANY BILL,CREDIT,SAMAN BACHA / STOK,ANIL KO DIYA,HOTEL KO DIYA,TOTAL SALE,BK DIYA,BK LIYA,RASHAN,HOTEL SE AYAA,DOODH/CHAI,MANDI/MARKIT,STAF,CREDIT DENA,TOTAL LAGAT,INCOME
+`;
+    cur.daily.forEach(r => {
+      const c = calcDailyRow(r);
+      csv += `${r.date},${r.cash},${r.online},${r.companyBill || 0},${r.credit},${r.samanBacha},${r.anilDiya || 0},${r.hotelDiya},${c.totalSale},${r.bkDiya},${r.bkLiya},${r.rashan},${r.hotelAyaa},${r.doodhChai},${r.mandi},${r.staf},${r.creditDena},${c.totalLagat},${c.income}
+`;
+    });
+  } else {
+    csv += `DATE,CASH SALE,ONLINE SALE,CREDIT,SAMAN BACHA,CANTIN KO DIYA,TOTAL SALE,BK DIYA,BK LIYA,RASHAN,CANTIN SE AYAA,MANDI/MARKIT,STAF,CREDIT DENA,RENT,BIJLI,TOTAL LAGAT,INCOME
+`;
+    cur.daily.forEach(r => {
+      const c = calcDailyRow(r);
+      csv += `${r.date},${r.cash},${r.online},${r.credit},${r.samanBacha},${r.cantinDiya},${c.totalSale},${r.bkDiya},${r.bkLiya},${r.rashan},${r.cantinAyaa},${r.mandi},${r.staf},${r.creditDena},${r.rent},${r.bijli},${c.totalLagat},${c.income}
+`;
+    });
+  }
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${prefix}_${store.currentMonth}.csv`;
+  a.click();
+}
+
+function backupJSON() {
+  const store = getBizStore();
+  const blob = new Blob([JSON.stringify(rootState, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ALL_SHOPS_BACKUP_${store.currentMonth}.json`;
+  a.click();
+}
+
+function restoreJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.businesses) {
+        rootState = {
+          activeBiz: parsed.activeBiz || 'hotel',
+          businesses: {
+            hotel: normalizeBizStore(parsed.businesses.hotel, 'hotel'),
+            fish: normalizeBizStore(parsed.businesses.fish, 'fish'),
+            canteen: normalizeBizStore(parsed.businesses.canteen, 'canteen')
+          }
+        };
+        saveState();
+        renderAll();
+        alert('Teeno dukaanon (Hotel, Anil Fish, Canteen) ka backup successfully restore ho gaya!');
+      } else if (parsed && parsed.months) {
+        rootState.businesses.hotel = normalizeBizStore(parsed, 'hotel');
+        rootState.activeBiz = 'hotel';
+        saveState();
+        renderAll();
+        alert('Hotel backup successfully restore ho gaya!');
+      } else {
+        alert('Galat backup file hai.');
+      }
+    } catch (err) {
+      alert('Galat backup file hai.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------------- 2B. C BILL (VCL & VPI) ---------------- */
+function ensureCBillObj(monthObj) {
+  if (!monthObj.cBill) monthObj.cBill = {};
+  monthObj.daily.forEach(d => {
+    if (!monthObj.cBill[d.date]) {
+      monthObj.cBill[d.date] = { vcl: 0, vpi: 0 };
+    }
+  });
+}
+
+function renderCBill() {
+  const cur = getCur();
+  const store = getBizStore();
+  ensureCBillObj(cur);
+
+  const monthTitle = `${MONTH_NAMES[cur.month]} ${cur.year}`;
+  const lbl = document.getElementById('cbillMonthLabel');
+  if (lbl) lbl.textContent = monthTitle;
+
+  const phoneInp = document.getElementById('cbillWaPhone');
+  if (phoneInp && document.activeElement !== phoneInp) {
+    phoneInp.value = (store.waContacts && store.waContacts['scope::cbill_vishal']) || '';
+  }
+
+  let thead = `
+    <thead>
+      <tr>
+        <th class="sticky-col">DATE</th>
+        <th class="grp-vishal">VCL (Vishal Coaters)</th>
+        <th class="grp-ssg">VPI (Vishal Paper)</th>
+        <th class="col-total-sale">TOTAL (VCL + VPI)</th>
+      </tr>
+    </thead>
+  `;
+
+  let sumVcl = 0, sumVpi = 0, sumTot = 0;
+  let tbody = '<tbody>';
+
+  cur.daily.forEach((dRow) => {
+    const dt = dRow.date;
+    const safeDt = dt.replace(/'/g, "\\'");
+    const rec = cur.cBill[dt] || { vcl: 0, vpi: 0 };
+    const vcl = Number(rec.vcl) || 0;
+    const vpi = Number(rec.vpi) || 0;
+    const tot = vcl + vpi;
+    sumVcl += vcl;
+    sumVpi += vpi;
+    sumTot += tot;
+
+    tbody += `
+      <tr>
+        <td class="sticky-col">${dt}</td>
+        <td><input type="number" step="any" value="${vcl === 0 ? '' : vcl}" placeholder="0" onchange="updateCBillRow('${safeDt}', 'vcl', this.value)"></td>
+        <td><input type="number" step="any" value="${vpi === 0 ? '' : vpi}" placeholder="0" onchange="updateCBillRow('${safeDt}', 'vpi', this.value)"></td>
+        <td class="calc-green">${fmt(tot)}</td>
+      </tr>
+    `;
+  });
+
+  tbody += `
+    <tr class="total-row">
+      <td class="sticky-col">TOTAL</td>
+      <td>${fmt(sumVcl)}</td>
+      <td>${fmt(sumVpi)}</td>
+      <td>${fmt(sumTot)}</td>
+    </tr>
+  </tbody>`;
+
+  document.getElementById('cbillTable').innerHTML = thead + tbody;
+  refreshCBillWhatsAppPreview();
+}
+
+function syncDailyCompanyBillFromCBill(cur, dt) {
+  const rec = (cur.cBill && cur.cBill[dt]) || { vcl: 0, vpi: 0 };
+  const cBillSum = (Number(rec.vcl) || 0) + (Number(rec.vpi) || 0);
+  const dObj = cur.daily.find(d => d.date === dt);
+  if (dObj && getActiveBiz() === 'canteen') {
+    dObj.companyBill = cBillSum;
+  }
+}
+
+function updateCBillRow(dt, field, val) {
+  const cur = getCur();
+  ensureCBillObj(cur);
+  cur.cBill[dt][field] = parseFloat(val) || 0;
+  syncDailyCompanyBillFromCBill(cur, dt);
+  saveState();
+  renderCBill();
+  renderDaily();
+  renderSummaryCards();
+}
+
+function syncCBillFromKhata() {
+  const cur = getCur();
+  ensureCBillObj(cur);
+  const allEntries = getGroupedPartyEntries(cur);
+  let filledDays = 0;
+
+  cur.daily.forEach(dRow => {
+    const dt = dRow.date;
+    let vclSum = 0;
+    let vpiSum = 0;
+    allEntries.forEach(ent => {
+      const val = getCellVal(cur, dt, ent);
+      if (val > 0) {
+        if (ent.grp === 'vishal') vclSum += val;
+        else if (ent.grp === 'ssg') vpiSum += val;
+      }
+    });
+    if (vclSum > 0 || vpiSum > 0) {
+      cur.cBill[dt] = { vcl: vclSum, vpi: vpiSum };
+      filledDays++;
+    }
+  });
+
+  cur.daily.forEach(dRow => syncDailyCompanyBillFromCBill(cur, dRow.date));
+  saveState();
+  renderCBill();
+  renderDaily();
+  renderSummaryCards();
+  alert(`Khata se ${filledDays} din ka VCL (Vishal) aur VPI (SSG) data C BILL aur Canteen Sale mein add ho gaya!`);
+}
+
+function buildCBillWhatsAppText() {
+  const cur = getCur();
+  ensureCBillObj(cur);
+  const monthTitle = `${MONTH_NAMES[cur.month]} ${cur.year}`;
+  const shopName = getBizDisplayName();
+
+  let lines = [];
+  lines.push(`🧾 *VISHAL PAPER MILL & VISHAL COATERS PVT LTD BILL*`);
+  lines.push(`🏪 *Dukaan:* ${shopName}   |   📅 *Mahina:* ${monthTitle}`);
+  lines.push(`====================================`);
+  lines.push(`*DATE | VCL | VPI | TOTAL*`);
+  lines.push(`------------------------------------`);
+
+  let sumVcl = 0, sumVpi = 0, sumTot = 0, count = 0;
+  cur.daily.forEach(dRow => {
+    const dt = dRow.date;
+    const rec = cur.cBill[dt] || { vcl: 0, vpi: 0 };
+    const vcl = Number(rec.vcl) || 0;
+    const vpi = Number(rec.vpi) || 0;
+    const tot = vcl + vpi;
+    if (vcl > 0 || vpi > 0) {
+      count++;
+      sumVcl += vcl;
+      sumVpi += vpi;
+      sumTot += tot;
+      lines.push(`${dt} | VCL: *₹${fmt(vcl)}* | VPI: *₹${fmt(vpi)}* | Total: *₹${fmt(tot)}*`);
+    }
+  });
+
+  if (count === 0) {
+    lines.push(`(Is mahine VCL/VPI bill ki entry nahi hai)`);
+  }
+
+  lines.push(`====================================`);
+  lines.push(`📌 *KUL VCL TOTAL:* ₹${fmt(sumVcl)}`);
+  lines.push(`📌 *KUL VPI TOTAL:* ₹${fmt(sumVpi)}`);
+  lines.push(`💰 *GRAND TOTAL (VCL + VPI): ₹${fmt(sumTot)}*`);
+  return lines.join('\n');
+}
+
+function refreshCBillWhatsAppPreview() {
+  const ta = document.getElementById('cbillWaPreview');
+  if (ta) ta.value = buildCBillWhatsAppText();
+}
+
+function saveCBillWaPhone() {
+  const store = getBizStore();
+  if (!store.waContacts) store.waContacts = {};
+  store.waContacts['scope::cbill_vishal'] = (document.getElementById('cbillWaPhone').value || '').trim();
+  saveState();
+}
+
+function sendCBillWhatsApp() {
+  saveCBillWaPhone();
+  const phone = document.getElementById('cbillWaPhone').value;
+  const text = document.getElementById('cbillWaPreview').value;
+  openWhatsAppWithText(phone, text);
+}
+
+function copyCBillText() {
+  const ta = document.getElementById('cbillWaPreview');
+  ta.select();
+  document.execCommand('copy');
+  alert('C BILL (VCL & VPI) copy ho gaya hai!');
+}
+
+function printCBillSheet() {
+  const tblHtml = document.getElementById('cbillTable').outerHTML;
+  const cur = getCur();
+  const win = window.open('', '_blank', 'width=760,height=850');
+  win.document.write(`
+    <html>
+    <head>
+      <title>C BILL - VISHAL PAPER MILL & VISHAL COATERS PVT LTD BILL</title>
+      <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; color: #0f172a; }
+        h2 { text-align: center; margin-bottom: 4px; }
+        p { text-align: center; margin-top: 0; font-weight: 700; color: #334155; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+        th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: right; }
+        th { background: #1e3a5f; color: #fff; text-align: center; }
+        td:first-child { text-align: left; font-weight: 700; }
+        tr.total-row td { background: #1e293b; color: #fff; font-weight: 800; }
+        input { border: none; text-align: right; width: 85px; font-size: 13px; }
+      </style>
+    </head>
+    <body>
+      <h2>VISHAL PAPER MILL & VISHAL COATERS PVT LTD BILL</h2>
+      <p>C BILL — ${MONTH_NAMES[cur.month]} ${cur.year}</p>
+      ${tblHtml}
+      <script>window.onload=function(){window.print();};<\/script>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
+
+function renderAll() {
+  updateBizHeaderUI();
+  renderMonthYearSelectors();
+  renderSummaryCards();
+  renderDaily();
+  renderKhata();
+  renderCBill();
+  renderAtt();
+  renderLala();
+  onWaScopeChange();
+}
+
+renderAll();
+</script>
+</body>
+</html>
