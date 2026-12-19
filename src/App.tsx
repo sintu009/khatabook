@@ -104,10 +104,143 @@ export default function App() {
   };
 
   const backupJSON = async () => {
-    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), note: 'Teeno dukaan ka data Supabase mein saved hai. Ye file sirf reference ke liye hai.' }, null, 2)], { type: 'application/json' });
+    if (!month.data || !month.derived) return;
+    
+    const prefix = biz === 'fish' ? 'ANIL_FISH_SHOP' : biz === 'canteen' ? 'CANTEEN' : 'HOTEL_MAI';
+    const cols = getDailyCols(biz);
+    
+    // Build comprehensive CSV backup
+    let csv = '';
+    
+    // Header info
+    csv += `${prefix} - COMPLETE MONTHLY BACKUP\n`;
+    csv += `Business: ${meta.label}\n`;
+    csv += `Month: ${monthLabel}\n`;
+    csv += `Exported: ${new Date().toLocaleString('en-IN')}\n`;
+    csv += `\n`;
+    
+    // ===== 1. DAILY HISAB =====
+    csv += `========================================\n`;
+    csv += `1. DAILY HISAB (Sale & Expense)\n`;
+    csv += `========================================\n`;
+    csv += `DATE,${cols.map((c) => c.label).join(',')}\n`;
+    
+    let grandTotalSale = 0, grandTotalLagat = 0;
+    for (const r of month.derived.dailyWithCalc) {
+      const vals = cols.map((c) => {
+        if (c.key === 'totalSale') { grandTotalSale += r.calc.totalSale; return r.calc.totalSale; }
+        if (c.key === 'totalLagat') { grandTotalLagat += r.calc.totalLagat; return r.calc.totalLagat; }
+        if (c.key === 'income') return r.calc.income;
+        return Number(r.merged[c.key]) || 0;
+      });
+      csv += `${month.displayDate(r.date)},${vals.join(',')}\n`;
+    }
+    csv += `TOTAL,${cols.map((c) => {
+      if (c.key === 'totalSale') return grandTotalSale;
+      if (c.key === 'totalLagat') return grandTotalLagat;
+      if (c.key === 'income') return grandTotalSale - grandTotalLagat;
+      return month.derived!.dailyWithCalc.reduce((s, r) => s + (Number(r.merged[c.key]) || 0), 0);
+    }).join(',')}\n`;
+    csv += `\n`;
+    
+    // ===== 2. KHATA (Credit) =====
+    csv += `========================================\n`;
+    csv += `2. KHATA (Party-wise Credit)\n`;
+    csv += `========================================\n`;
+    csv += `SR,PARTY NAME,GROUP,TOTAL AMOUNT\n`;
+    let sr = 1;
+    let khataGrandTotal = 0;
+    for (const p of month.data.parties) {
+      const total = month.data.khata
+        .filter((k) => k.grp === p.grp && k.party_name === p.name)
+        .reduce((sum, k) => sum + (Number(k.amount) || 0), 0);
+      if (total > 0) {
+        csv += `${sr++},"${p.name}",${p.grp},${total}\n`;
+        khataGrandTotal += total;
+      }
+    }
+    csv += `TOTAL,,,${khataGrandTotal}\n`;
+    csv += `\n`;
+    
+    // ===== 3. STAFF ATTENDANCE =====
+    csv += `========================================\n`;
+    csv += `3. STAFF ATTENDANCE & SALARY\n`;
+    csv += `========================================\n`;
+    csv += `NAME,MONTHLY SALARY,DAYS PRESENT,EARNED,ADVANCE,BALANCE\n`;
+    let totalStaffExpense = 0;
+    for (const st of month.data.staff) {
+      const perDay = (Number(st.monthly_salary) || 0) / daysInMonth(y, m);
+      const recs = month.data.att.filter((a) => a.staff_name === st.name);
+      const days = recs.reduce((s, a) => s + (Number(a.present) || 0), 0);
+      const adv = recs.reduce((s, a) => s + (Number(a.advance) || 0), 0);
+      const earned = days * perDay;
+      totalStaffExpense += earned;
+      csv += `"${st.name}",${st.monthly_salary},${days},${earned.toFixed(2)},${adv},${(earned - adv).toFixed(2)}\n`;
+    }
+    csv += `TOTAL,,,,${totalStaffExpense.toFixed(2)}\n`;
+    csv += `\n`;
+    
+    // ===== 4. LALA (Dena & Leni) =====
+    csv += `========================================\n`;
+    csv += `4. LALA - DENA (Suppliers)\n`;
+    csv += `========================================\n`;
+    csv += `NAME,PREV BALANCE,ADDED,PAID,CURRENT BALANCE\n`;
+    let totalDena = 0;
+    for (const r of month.data.lala.filter(l => l.kind === 'dena')) {
+      const bal = (Number(r.prev_bal) || 0) + (Number(r.added) || 0) - (Number(r.paid) || 0);
+      totalDena += bal;
+      csv += `"${r.name}",${r.prev_bal},${r.added},${r.paid},${bal}\n`;
+    }
+    csv += `TOTAL DENA,,,,${totalDena}\n`;
+    csv += `\n`;
+    
+    csv += `========================================\n`;
+    csv += `4B. LALA - LENI (Market Credit)\n`;
+    csv += `========================================\n`;
+    csv += `NAME,PREV BALANCE,ADDED,PAID,CURRENT BALANCE\n`;
+    let totalLeni = 0;
+    for (const r of month.data.lala.filter(l => l.kind === 'leni')) {
+      const bal = (Number(r.prev_bal) || 0) + (Number(r.added) || 0) - (Number(r.paid) || 0);
+      totalLeni += bal;
+      csv += `"${r.name}",${r.prev_bal},${r.added},${r.paid},${bal}\n`;
+    }
+    csv += `TOTAL LENI,,,,${totalLeni}\n`;
+    csv += `\n`;
+    
+    // ===== 5. C BILL =====
+    csv += `========================================\n`;
+    csv += `5. C BILL (VCL / VPI)\n`;
+    csv += `========================================\n`;
+    csv += `DATE,VCL,VPI,TOTAL\n`;
+    let totalVcl = 0, totalVpi = 0;
+    for (const c of month.data.cbill) {
+      if ((Number(c.vcl) || 0) > 0 || (Number(c.vpi) || 0) > 0) {
+        csv += `${month.displayDate(c.entry_date)},${c.vcl},${c.vpi},${(Number(c.vcl) || 0) + (Number(c.vpi) || 0)}\n`;
+        totalVcl += Number(c.vcl) || 0;
+        totalVpi += Number(c.vpi) || 0;
+      }
+    }
+    csv += `TOTAL,${totalVcl},${totalVpi},${totalVcl + totalVpi}\n`;
+    csv += `\n`;
+    
+    // ===== SUMMARY =====
+    csv += `========================================\n`;
+    csv += `MONTHLY SUMMARY\n`;
+    csv += `========================================\n`;
+    csv += `Total Sale,${grandTotalSale}\n`;
+    csv += `Total Lagat,${grandTotalLagat}\n`;
+    csv += `Net Profit/Loss,${grandTotalSale - grandTotalLagat}\n`;
+    csv += `Total Khata (Credit),${khataGrandTotal}\n`;
+    csv += `Total Staff Expense,${totalStaffExpense.toFixed(2)}\n`;
+    csv += `Total Dena Balance,${totalDena}\n`;
+    csv += `Total Leni Balance,${totalLeni}\n`;
+    csv += `Total C Bill (VCL+VPI),${totalVcl + totalVpi}\n`;
+    
+    // Download
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `PAKKA_BILL_INFO_${monthKey}.json`;
+    a.download = `${prefix}_BACKUP_${monthKey}.csv`;
     a.click();
   };
 
